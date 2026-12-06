@@ -1,7 +1,7 @@
 # STATE.md — Estado del Proyecto (`ruc-mcp-video`)
 
 **Última actualización:** 2026-12-06
-**Fase actual:** Fase 3 en curso — Handoffs 01 y 02 COMPLETADOS. Siguiente: Handoff 03 (`frontend-ui`).
+**Fase actual:** Fase 3 en curso — Handoffs 01, 02 y 03 COMPLETADOS. Siguiente: Handoff 04 (`frontend-ui`).
 **Rama de trabajo:** `dev` (desde commit base en `main`).
 
 ---
@@ -22,7 +22,7 @@
 | :---: | :--- | :--- | :---: | :--- |
 | 1 | `docs/handoffs/01-frontend-ui-scaffold-and-core.md` | `frontend-ui` | COMPLETADO | Scaffold raíz Remotion 4, `timeline.ts` (60fps), `tokens.ts`, `fixtures.ts`, `subtitles.ts` (ver §4) |
 | 2 | `docs/handoffs/02-frontend-ui-primitives-and-chrome.md` | `frontend-ui` | COMPLETADO | Primitivas CAD/Láser/`FORM` + `SectionHud`, `SubtitleOverlay`, `AudioTrack`, marcos (ver §5) |
-| 3 | `docs/handoffs/03-frontend-ui-scenes-01-02-03.md` | `frontend-ui` | PENDIENTE | Escenas 1, 2 y 3 (Puente MCP, Capa sobre App, OAuth 2.1 + Mod-11 + Anti-sobrescritura) |
+| 3 | `docs/handoffs/03-frontend-ui-scenes-01-02-03.md` | `frontend-ui` | COMPLETADO | Escenas 1, 2 y 3 (Puente MCP, Capa sobre App, OAuth 2.1 + Mod-11 + Anti-sobrescritura) (ver §6) |
 | 4 | `docs/handoffs/04-frontend-ui-scenes-04-05-root.md` | `frontend-ui` | PENDIENTE | Escenas 4 y 5 (RBAC en vivo + Adopción `.NET`/Agente único) y `src/Root.tsx` |
 | 5 | `docs/handoffs/05-qa-auditor-verification.md` | `qa-auditor` | PENDIENTE | Auditoría TypeScript, determinismo, fidelidad `video-brief.md` y capturas `still` |
 
@@ -77,3 +77,24 @@
 - `npx tsc --noEmit` → 0 errores.
 - Auditoría estática de determinismo en `src/**` → 0 usos de `Math.random()`, `Date.now()`, `setTimeout`, `@keyframes` o `transition` CSS.
 - 3 capturas `npx remotion still` inspeccionadas visualmente (modo CAD oscuro, corte `FORM 01` y `SplitWorkspace` `42% / 58%`), confirmando cero solape con `SectionHud` (`54px`) y `SubtitleOverlay` (`96px`).
+
+---
+
+## 6. Registro de Ejecución — Handoff 03 (`frontend-ui`, 2026-12-06)
+
+### Archivos creados
+- `src/components/domain/`:
+  - `ToolCatalogGrid.tsx`: grilla 3+2 de las 5 herramientas MCP (`get_ruc`, `search_rucs`, `create_ruc`, `update_ruc`, `delete_ruc`) con `read_only_hint` / `destructive_hint`, roles autorizados y foco progresivo por categoría.
+  - `OAuthHandshakeRail.tsx`: secuencia animada en 3 carriles (`Cliente MCP`, `app/api/oauth_routes.py`, `Usuario`) desde `401 Unauthorized` + `WWW-Authenticate` → `/.well-known/*` → DCR `/oauth/register` → `oauth_login.html` (`CSRF` + `PKCE S256`) → `POST /oauth/token`.
+  - `JwtAnatomyCard.tsx`: segmentos `header.payload.signature`, `HS256`, `TTL: 240 min` y zoom/foco sobre `"role": "operator"`.
+  - `Mod11Calculator.tsx`: 11 celdas tabulares de `20601820111`, multiplicación progresiva por pesos `(5,4,3,2,7,6,5,4,3,2)` → `98` → `11 - (98 % 11) = 1` (`VALID`) frente a `20601820112` (`422 VALIDATION_ERROR`, 0 queries SQL).
+  - `ConflictFlowCard.tsx`: flujo `ADR-003` en 3 columnas (`create_ruc` bloqueado con `CONFLICT_EXISTS` + `existing_record` + `DENIED` → confirmación humana → `update_ruc` fusionando `extra_data` JSONB con `ALLOWED`).
+- `src/scenes/`:
+  - `Scene01McpBridge.tsx` (`32.0 s`): apertura 3D + `FORM 01` (`5.0–16.0 s`) + arquitectura puente con `LaserPath`/`DataPacket` + cierre conceptual.
+  - `Scene02AppIntegration.tsx` (`34.0 s`): Dashboard SSR y modal `"Registrar RUC"` + `CodeBlock` de `app/main.py` acoplando `/mcp` sobre `RucService` + `ToolCatalogGrid`.
+  - `Scene03ZeroTrustSecurity.tsx` (`40.0 s`): OAuth 2.1 + Mod-11 + anti-sobrescritura con márgenes seguros de `0.5 s` en ambos extremos.
+
+### Verificación
+- `npx tsc --noEmit` → 0 errores; toda animación parametrizada mediante `sec(s, fps)`.
+- Auditoría de determinismo → 0 coincidencias prohibidas.
+- 5 capturas `still` renderizadas e inspeccionadas visualmente (puente MCP, catálogo de 5 tools, OAuth/JWT, Mod-11 y `CONFLICT_EXISTS`).
