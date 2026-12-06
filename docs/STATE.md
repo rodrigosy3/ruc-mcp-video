@@ -1,7 +1,7 @@
 # STATE.md — Estado del Proyecto (`ruc-mcp-video`)
 
 **Última actualización:** 2026-12-06
-**Fase actual:** Fase 3 en curso — Handoff 01 (scaffold + núcleo) COMPLETADO. Siguiente: Handoff 02 (`frontend-ui`).
+**Fase actual:** Fase 3 en curso — Handoffs 01 y 02 COMPLETADOS. Siguiente: Handoff 03 (`frontend-ui`).
 **Rama de trabajo:** `dev` (desde commit base en `main`).
 
 ---
@@ -21,7 +21,7 @@
 | Orden | Archivo de Handoff | Rol | Estado | Notas |
 | :---: | :--- | :--- | :---: | :--- |
 | 1 | `docs/handoffs/01-frontend-ui-scaffold-and-core.md` | `frontend-ui` | COMPLETADO | Scaffold raíz Remotion 4, `timeline.ts` (60fps), `tokens.ts`, `fixtures.ts`, `subtitles.ts` (ver §4) |
-| 2 | `docs/handoffs/02-frontend-ui-primitives-and-chrome.md` | `frontend-ui` | PENDIENTE | Primitivas CAD/Láser/`FORM` + `SectionHud`, `SubtitleOverlay`, `AudioTrack`, marcos |
+| 2 | `docs/handoffs/02-frontend-ui-primitives-and-chrome.md` | `frontend-ui` | COMPLETADO | Primitivas CAD/Láser/`FORM` + `SectionHud`, `SubtitleOverlay`, `AudioTrack`, marcos (ver §5) |
 | 3 | `docs/handoffs/03-frontend-ui-scenes-01-02-03.md` | `frontend-ui` | PENDIENTE | Escenas 1, 2 y 3 (Puente MCP, Capa sobre App, OAuth 2.1 + Mod-11 + Anti-sobrescritura) |
 | 4 | `docs/handoffs/04-frontend-ui-scenes-04-05-root.md` | `frontend-ui` | PENDIENTE | Escenas 4 y 5 (RBAC en vivo + Adopción `.NET`/Agente único) y `src/Root.tsx` |
 | 5 | `docs/handoffs/05-qa-auditor-verification.md` | `qa-auditor` | PENDIENTE | Auditoría TypeScript, determinismo, fidelidad `video-brief.md` y capturas `still` |
@@ -60,3 +60,20 @@
 - `npm audit` reporta 6 vulnerabilidades altas en `ws` (dependencia transitiva de `@remotion/cli`/Studio, solo servidor local de desarrollo). No aplicar `npm audit fix --force` (degradaría a Remotion 3.x).
 - npm 12 bloqueó el `postinstall` de `esbuild`; se verificó que `esbuild` funciona igualmente (binario de plataforma presente).
 - Aún no se ejecutó `npx remotion still` (requiere descargar Chrome Headless Shell); recomendado en Handoff 02 al existir primitivas visuales.
+
+---
+
+## 5. Registro de Ejecución — Handoff 02 (`frontend-ui`, 2026-12-06)
+
+### Entorno y activos
+- Chrome Headless Shell (`158.0.8127.2`) descargado mediante `npx remotion browser ensure` en `node_modules/.remotion/`.
+- Preservados intactos los aportes del usuario en `dev`: `public/audio/locucion.mp3` (`03:01.16`) y `docs/voiceover-elevenlabs.md`.
+
+### Archivos creados y pulidos
+- `src/components/primitives/`: `CadGridBackground.tsx` (grilla ortogonal + plano 3D en perspectiva + halo radial), `LaserPath.tsx` (`strokeDashoffset` + pulso de punta + flujo continuo), `DataPacket.tsx` (estela + píldora JSON-RPC), `PanelCard.tsx`, `StatusBadge.tsx`, `CodeBlock.tsx` (líneas inactivas al `35%`, barra láser activa), `JsonPayloadCard.tsx` (resaltado determinístico por clave y ajuste automático sin truncamiento), `FormCutLayout.tsx` (`FORM 01`/`FORM 02` dentro de área segura), `SafeArea.tsx`, `motion.ts`, `geometry.ts`, `syntax.ts`, `index.ts`.
+- `src/components/chrome/`: `SectionHud.tsx` (`54px` superiores, contraste adaptativo suave en bloques `FORM`), `SubtitleOverlay.tsx` (`96px` inferiores, fade de `6 frames`, realce de literales técnicos), `AudioTrack.tsx` (resuelve `getStaticFiles()` y retorna `null` si no existe o es `undefined`), `MinimalChatFrame.tsx` (badge de rol activo, tira `tools/list` y tarjeta JSON-RPC colapsable), `DashboardFrame.tsx` (pestañas `Directorio RUC` / `Auditoría MCP` + `KpiStrip` animado en `tabular-nums`), `KpiStrip.tsx`, `SplitWorkspace.tsx` (`42% / 58%` en `1820×870`), `index.ts`.
+
+### Verificación
+- `npx tsc --noEmit` → 0 errores.
+- Auditoría estática de determinismo en `src/**` → 0 usos de `Math.random()`, `Date.now()`, `setTimeout`, `@keyframes` o `transition` CSS.
+- 3 capturas `npx remotion still` inspeccionadas visualmente (modo CAD oscuro, corte `FORM 01` y `SplitWorkspace` `42% / 58%`), confirmando cero solape con `SectionHud` (`54px`) y `SubtitleOverlay` (`96px`).

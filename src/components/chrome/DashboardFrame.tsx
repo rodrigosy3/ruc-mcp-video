@@ -94,6 +94,8 @@ export const DashboardFrame: React.FC<DashboardFrameProps> = ({
     <div
       style={{
         position: "relative",
+        flex: 1,
+        height: "100%",
         display: "flex",
         flexDirection: "column",
         backgroundColor: cad.surface,

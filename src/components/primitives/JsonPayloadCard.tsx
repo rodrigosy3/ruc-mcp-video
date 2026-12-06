@@ -92,10 +92,13 @@ export const JsonPayloadCard: React.FC<JsonPayloadCardProps> = ({
             key={i}
             style={{
               position: "relative",
-              height: rowHeight,
+              minHeight: rowHeight,
               display: "flex",
-              alignItems: "center",
+              alignItems: "flex-start",
+              paddingTop: 2,
+              paddingBottom: 2,
               paddingLeft: 14,
+              paddingRight: 10,
               opacity: dim * reveal,
               backgroundColor: isHl ? withAlpha(accentColor, (0.08 + 0.05 * breathe) * emphasis) : "transparent",
             }}
@@ -113,7 +116,7 @@ export const JsonPayloadCard: React.FC<JsonPayloadCardProps> = ({
                 }}
               />
             ) : null}
-            <span style={{ ...tabularNums, fontSize, whiteSpace: "pre" }}>
+            <span style={{ ...tabularNums, fontSize, lineHeight: lineHeight.code, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
               {tokens.map((tk, j) => {
                 const isKeyToken = keyHit && tk.kind === "key" && j <= 2;
                 return (

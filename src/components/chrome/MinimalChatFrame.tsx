@@ -153,6 +153,8 @@ export const MinimalChatFrame: React.FC<MinimalChatFrameProps> = ({
     <div
       style={{
         position: "relative",
+        flex: 1,
+        height: "100%",
         display: "flex",
         flexDirection: "column",
         backgroundColor: cad.surface,
@@ -423,7 +425,7 @@ export const MinimalChatFrame: React.FC<MinimalChatFrameProps> = ({
                   {open > 0.01 ? (
                     <div
                       style={{
-                        maxHeight: Math.max(1, Math.round(estimatedJsonHeight * open)),
+                        maxHeight: open >= 0.99 ? "none" : Math.max(1, Math.round((estimatedJsonHeight + 48) * open)),
                         opacity: open,
                         overflow: "hidden",
                         padding: `${Math.round(8 * open)}px 8px`,
