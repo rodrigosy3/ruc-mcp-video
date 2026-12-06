@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STORYBOARD TÉCNICO · ruc-mcp-video · 1920x1080 @60fps</title>
+
+  <!-- Google Fonts: Space Grotesk (Display) & JetBrains Mono (Code/Data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#0B0E14',
+            surface: '#11161F',
+            surfaceAlt: '#161C26',
+            paper: '#F2F2EE',
+            ink: '#111418',
+            vermilion: '#FF4D2D',
+            allowed: '#56D364',
+            denied: '#FF5C5C',
+            warn: '#E3B341',
+            infra: '#4C8DFF',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #0B0E14;
+      --accent-vermilion: #FF4D2D;
+      --grid-line: rgba(255, 255, 255, 0.05);
+      --grid-line-dark: rgba(17, 20, 24, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #07090D;
+      color: #E6EDF3;
+      font-family: 'Space Grotesk', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Crisp 1px CAD Coordinate Grid (Dark) */
+    .cad-grid-dark {
+      background-color: #0B0E14;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Crisp 1px CAD Grid (Light Paper Form) */
+    .cad-grid-paper {
+      background-color: #F2F2EE;
+      background-image:
+        linear-gradient(to right, var(--grid-line-dark) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-dark) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* 3D Perspective Floor Grid */
+    .perspective-floor {
+      position: absolute;
+      bottom: 0;
+      left: -20%;
+      right: -20%;
+      height: 42%;
+      background-image:
+        linear-gradient(to right, rgba(255, 77, 45, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 77, 45, 0.12) 1px, transparent 1px);
+      background-size: 44px 28px;
+      transform: perspective(360px) rotateX(68deg);
+      transform-origin: bottom center;
+      mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 100%);
+      pointer-events: none;
+    }
+
+    /* Vermilion Kinetic Glow */
+    .glow-vermilion {
+      box-shadow: 0 0 18px rgba(255, 77, 45, 0.25), inset 0 0 12px rgba(255, 77, 45, 0.08);
+    }
+    .text-glow-vermilion {
+      text-shadow: 0 0 14px rgba(255, 77, 45, 0.55);
+    }
+
+    /* Corner Brackets */
+    .bracket-box {
+      position: relative;
+    }
+    .bracket-box::before,
+    .bracket-box::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: #FF4D2D;
+      pointer-events: none;
+    }
+    .bracket-box::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid #FF4D2D;
+      border-left: 2px solid #FF4D2D;
+      filter: drop-shadow(0 0 4px rgba(255, 77, 45, 0.7));
+    }
+    .bracket-box::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid #FF4D2D;
+      border-right: 2px solid #FF4D2D;
+      filter: drop-shadow(0 0 4px rgba(255, 77, 45, 0.7));
+    }
+
+    /* Animated SVG Dashed Flow */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+    .animate-dash {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    /* Exact 16:9 Storyboard Viewport */
+    .storyboard-stage {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Scene visibility toggle for Presentation Mode */
+    .scene-wrapper.hidden-in-presentation {
+      display: none;
+    }
+
+    /* Print Rules: Landscape, exact colors, all 5 scenes */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 8mm;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      body {
+        background: #0B0E14 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #storyboard-container {
+        padding: 0 !important;
+        max-width: 100% !important;
+        gap: 0 !important;
+      }
+
+      .scene-wrapper {
+        display: block !important;
+        page-break-after: always;
+        break-after: page;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+
+      .scene-wrapper:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .storyboard-stage {
+        max-height: 168mm;
+        border: 1px solid #262C36 !important;
+        box-shadow: none !important;
+      }
+
+      .animate-dash {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP INTERACTIVE TOOLBAR (Hidden when printing) -->
+  <header class="no-print sticky top-0 z-50 bg-[#0B0E14]/95 backdrop-blur border-b border-white/10 px-4 py-3">
+    <div class="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Project Badge -->
+      <div class="flex items-center gap-3">
+        <span class="inline-block w-2.5 h-2.5 bg-vermilion shadow-[0_0_10px_#FF4D2D]"></span>
+        <div class="font-mono text-xs sm:text-sm tracking-tight text-white font-semibold tabular-nums">
+          STORYBOARD TÉCNICO <span class="text-white/30">·</span>
+          <span class="text-vermilion">ruc-mcp-video</span> <span class="text-white/30">·</span>
+          <span class="text-white/80">1920x1080 @60fps</span> <span class="text-white/30">·</span>
+          <span class="text-white/60">3m 30s (12,600 f)</span>
+        </div>
+      </div>
+
+      <!-- Scene Navigation Pills -->
+      <nav aria-label="Navegación de escenas" class="flex items-center gap-1.5">
+        <button data-scene="1" class="scene-pill px-2.5 py-1.5 font-mono text-xs border border-vermilion bg-vermilion/15 text-white transition-colors cursor-pointer">01</button>
+        <button data-scene="2" class="scene-pill px-2.5 py-1.5 font-mono text-xs border border-white/15 bg-white/5 text-white/70 hover:text-white hover:border-white/30 transition-colors cursor-pointer">02</button>
+        <button data-scene="3" class="scene-pill px-2.5 py-1.5 font-mono text-xs border border-white/15 bg-white/5 text-white/70 hover:text-white hover:border-white/30 transition-colors cursor-pointer">03</button>
+        <button data-scene="4" class="scene-pill px-2.5 py-1.5 font-mono text-xs border border-white/15 bg-white/5 text-white/70 hover:text-white hover:border-white/30 transition-colors cursor-pointer">04</button>
+        <button data-scene="5" class="scene-pill px-2.5 py-1.5 font-mono text-xs border border-white/15 bg-white/5 text-white/70 hover:text-white hover:border-white/30 transition-colors cursor-pointer">05</button>
+      </nav>
+
+      <!-- View Toggle & Export PDF -->
+      <div class="flex items-center gap-2">
+        <button id="toggle-view-btn" class="px-3 py-1.5 font-mono text-xs border border-white/20 bg-surfaceAlt text-white hover:border-vermilion transition-colors cursor-pointer">
+          Vista Completa PDF
+        </button>
+        <button id="export-pdf-btn" class="px-3.5 py-1.5 font-mono text-xs font-semibold bg-vermilion text-white hover:bg-[#ff6245] transition-colors shadow-[0_0_15px_rgba(255,77,45,0.35)] cursor-pointer">
+          Exportar PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN STORYBOARD CONTAINER -->
+  <main id="storyboard-container" class="flex-1 w-full max-w-[1260px] mx-auto px-4 py-6 flex flex-col gap-10">
+
+    <!-- ===================================================================== -->
+    <!-- SCENE 01: QUÉ ES MCP (FORM 01 PAPER + OBSIDIAN CAD PREVIEW)           -->
+    <!-- ===================================================================== -->
+    <section class="scene-wrapper" data-scene-id="1">
+      <div class="storyboard-stage cad-grid-paper border border-white/20 shadow-2xl">
+        <!-- Persistent Top HUD Bar (Adapted for Light Paper Form) -->
+        <div class="w-full bg-ink text-white px-5 py-2.5 flex items-center justify-between border-b-2 border-vermilion z-20">
+          <div class="flex items-center gap-3 font-mono text-xs font-bold tracking-wider">
+            <span class="text-vermilion">01/05</span>
+            <span class="text-white/30">·</span>
+            <span>QUÉ ES MCP</span>
+          </div>
+          <div class="flex items-center gap-1.5 w-44">
+            <div class="h-1.5 flex-1 bg-vermilion shadow-[0_0_8px_#FF4D2D]"></div>
+            <div class="h-1.5 flex-1 bg-white/15"></div>
+            <div class="h-1.5 flex-1 bg-white/15"></div>
+            <div class="h-1.5 flex-1 bg-white/15"></div>
+            <div class="h-1.5 flex-1 bg-white/15"></div>
+          </div>
+        </div>
+
+        <!-- Scene 01 Body -->
+        <div class="flex-1 grid grid-cols-12 overflow-hidden">
+          <!-- Left 8 Cols: FORM 01 Technical Paper -->
+          <div class="col-span-8 p-6 flex flex-col justify-between text-ink border-r-2 border-ink">
+            <!-- Form Header -->
+            <div class="border-b-2 border-ink pb-3 flex items-end justify-between">
+              <div>
+                <div class="font-mono text-[10px] uppercase tracking-widest text-ink/60">ESPECIFICACIÓN DE ARQUITECTURA · REFERENCIA EJECUTIVA</div>
+                <h1 class="font-display text-xl lg:text-2xl font-bold tracking-tight leading-tight mt-0.5">
+                  FORM 01 — INTEGRACIÓN DE HERRAMIENTAS LLM
+                </h1>
+              </div>
+              <div class="font-mono text-[10px] font-bold bg-ink text-paper px-2 py-1">
+                PROCESO ACTUAL VS. MCP
+              </div>
+            </div>
+
+            <!-- 1. PROCESO MANUAL (Crossed out in Vermilion) -->
+            <div class="relative py-3">
+              <div class="font-mono text-[11px] font-bold tracking-wider text-ink/70 mb-2 flex items-center justify-between">
+                <span>1. PROCESO MANUAL (ACTUAL)</span>
+                <span class="text-vermilion font-bold">ALTA FRICCIÓN / SIN AUTOMATIZACIÓN</span>
+              </div>
+              <div class="relative grid grid-cols-4 gap-2 items-center">
+                <div class="border border-ink/40 bg-white/80 p-2.5 text-center">
+                  <div class="font-mono text-[10px] text-ink/50">PASO 01</div>
+                  <div class="font-display text-xs font-bold mt-0.5">Buscar RUC en SUNAT</div>
+                </div>
+                <div class="border border-ink/40 bg-white/80 p-2.5 text-center">
+                  <div class="font-mono text-[10px] text-ink/50">PASO 02</div>
+                  <div class="font-display text-xs font-bold mt-0.5">Copiar datos manualmente</div>
+                </div>
+                <div class="border border-ink/40 bg-white/80 p-2.5 text-center">
+                  <div class="font-mono text-[10px] text-ink/50">PASO 03</div>
+                  <div class="font-display text-xs font-bold mt-0.5">Llenar formulario web</div>
+                </div>
+                <div class="border border-ink/40 bg-white/80 p-2.5 text-center">
+                  <div class="font-mono text-[10px] text-ink/50">PASO 04</div>
+                  <div class="font-display text-xs font-bold mt-0.5">Repetir por cliente</div>
+                </div>
+                <!-- Vermilion Strike-through SVG Line -->
+                <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 600 70" preserveAspectRatio="none">
+                  <line x1="8" y1="38" x2="592" y2="30" stroke="#FF4D2D" stroke-width="4" stroke-linecap="square" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- 2. CON SERVIDOR MCP -->
+            <div class="py-2">
+              <div class="font-mono text-[11px] font-bold tracking-wider text-ink mb-2 flex items-center justify-between">
+                <span>2. CON SERVIDOR MCP (PROPUESTO)</span>
+                <span class="bg-ink text-allowed px-2 py-0.5 text-[10px]">ESTÁNDAR ABIERTO · ZERO TRUST</span>
+              </div>
+              <div class="grid grid-cols-4 gap-3 items-center relative">
+                <div class="border-2 border-ink bg-white p-2.5">
+                  <div class="font-mono text-[9px] text-vermilion font-bold">CLIENTE LLM</div>
+                  <div class="font-display text-xs font-bold mt-0.5">ChatGPT</div>
+                  <div class="font-mono text-[9px] text-ink/60 mt-0.5">"Registra RUC 2060..."</div>
+                </div>
+                <div class="border-2 border-vermilion bg-ink text-white p-2.5 shadow-md">
+                  <div class="font-mono text-[9px] text-vermilion font-bold">ADAPTADOR</div>
+                  <div class="font-display text-xs font-bold mt-0.5">Capa MCP /mcp</div>
+                  <div class="font-mono text-[9px] text-white/60 mt-0.5">OAuth + RBAC + DTO</div>
+                </div>
+                <div class="border-2 border-ink bg-white p-2.5">
+                  <div class="font-mono text-[9px] text-infra font-bold">TU BACKEND</div>
+                  <div class="font-display text-xs font-bold mt-0.5">Endpoints Existentes</div>
+                  <div class="font-mono text-[9px] text-ink/60 mt-0.5">Lógica intacta</div>
+                </div>
+                <div class="border-2 border-ink bg-white p-2.5">
+                  <div class="font-mono text-[9px] text-allowed font-bold">PERSISTENCIA</div>
+                  <div class="font-display text-xs font-bold mt-0.5">PostgreSQL</div>
+                  <div class="font-mono text-[9px] text-ink/60 mt-0.5">rucs + audit_logs</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Footer -->
+            <div class="border-t border-ink/30 pt-2 flex justify-between font-mono text-[10px] text-ink/60">
+              <span>REV. 2026.12 · MODEL CONTEXT PROTOCOL</span>
+              <span>SIN REESCRIBIR TU SISTEMA ACTUAL</span>
+            </div>
+          </div>
+
+          <!-- Right 4 Cols: Obsidian CAD Transition Preview -->
+          <div class="col-span-4 cad-grid-dark p-5 flex flex-col justify-between text-white relative">
+            <div class="font-mono text-[10px] text-vermilion tracking-widest uppercase">PREVIEW · TRANSICIÓN CAD</div>
+            <div class="bracket-box bg-surface/90 border border-white/15 p-4 my-auto">
+              <div class="font-mono text-[10px] text-white/50 mb-2">JSON-RPC OVER HTTP</div>
+              <svg viewBox="0 0 220 150" class="w-full h-auto">
+                <rect x="10" y="10" width="200" height="32" fill="#161C26" stroke="#4C8DFF" stroke-width="1.2" />
+                <text x="110" y="30" fill="#E6EDF3" font-family="JetBrains Mono" font-size="10" text-anchor="middle">ChatGPT (Cliente)</text>
+
+                <line x1="110" y1="42" x2="110" y2="66" stroke="#FF4D2D" stroke-width="1.8" class="animate-dash" />
+                <polygon points="106,62 114,62 110,68" fill="#FF4D2D" />
+
+                <rect x="10" y="68" width="200" height="34" fill="#161C26" stroke="#FF4D2D" stroke-width="1.5" />
+                <text x="110" y="89" fill="#FF4D2D" font-family="JetBrains Mono" font-size="10" font-weight="700" text-anchor="middle">POST /mcp (Streamable)</text>
+
+                <line x1="110" y1="102" x2="110" y2="122" stroke="#56D364" stroke-width="1.8" class="animate-dash" />
+                <polygon points="106,118 114,118 110,124" fill="#56D364" />
+
+                <rect x="10" y="124" width="200" height="22" fill="#11161F" stroke="#56D364" stroke-width="1" />
+                <text x="110" y="139" fill="#56D364" font-family="JetBrains Mono" font-size="9" text-anchor="middle">PostgreSQL + Audit</text>
+              </svg>
+            </div>
+            <div class="font-mono text-[10px] text-white/40 text-right tabular-nums">CAM: PAN -> OBSIDIAN</div>
+          </div>
+        </div>
+
+        <!-- Bottom SubtitleOverlay Mockup -->
+        <div class="w-full bg-black/85 border-t border-white/10 px-6 py-2.5 text-center z-20">
+          <p class="font-display text-xs sm:text-sm text-white tracking-wide">
+            <span class="font-mono text-[10px] text-vermilion mr-2">[SUB]</span>
+            "MCP es un protocolo estándar que conecta a ChatGPT con los endpoints que ya tienes, eliminando la carga manual sin exponer tu base de datos."
+          </p>
+        </div>
+      </div>
+
+      <!-- Production Metadata Bar -->
+      <div class="mt-2.5 bg-surface border border-white/10 px-4 py-2.5 grid grid-cols-1 md:grid-cols-4 gap-3 font-mono text-[11px] tabular-nums">
+        <div><span class="text-white/40">DURACIÓN:</span> <span class="text-white font-semibold">30.0 s (00:00–00:30)</span></div>
+        <div><span class="text-white/40">RANGO @60FPS:</span> <span class="text-vermilion font-semibold">0 – 1,799 f (1,800 f)</span></div>
+        <div><span class="text-white/40">TRANSICIÓN:</span> <span class="text-infra">slide(from-right) · 30 f</span></div>
+        <div><span class="text-white/40">CÁMARA / MOTION:</span> <span class="text-white/80">Tachado láser #FF4D2D + paneo a grilla CAD</span></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCENE 02: CAPA MCP EN APP (OBSIDIAN CAD + 3D FLOOR + 5 TOOLS)         -->
+    <!-- ===================================================================== -->
+    <section class="scene-wrapper" data-scene-id="2">
+      <div class="storyboard-stage cad-grid-dark border border-white/20 shadow-2xl">
+        <!-- 3D Perspective Floor Grid -->
+        <div class="perspective-floor"></div>
+
+        <!-- Persistent Top HUD Bar -->
+        <div class="w-full bg-[#0B0E14]/90 text-white px-5 py-2.5 flex items-center justify-between border-b border-white/10 z-20">
+          <div class="flex items-center gap-3 font-mono text-xs font-bold tracking-wider">
+            <span class="text-vermilion">02/05</span>
+            <span class="text-white/30">·</span>
+            <span>CAPA MCP EN APP</span>
+          </div>
+          <div class="flex items-center gap-1.5 w-44">
+            <div class="h-1.5 flex-1 bg-vermilion"></div>
+            <div class="h-1.5 flex-1 bg-vermilion shadow-[0_0_8px_#FF4D2D]"></div>
+            <div class="h-1.5 flex-1 bg-white/15"></div>
+            <div class="h-1.5 flex-1 bg-white/15"></div>
+            <div class="h-1.5 flex-1 bg-white/15"></div>
+          </div>
+        </div>
+
+        <!-- Scene 02 Body -->
+        <div class="flex-1 p-6 flex flex-col justify-between relative z-10">
+          <!-- Upper Adapter Layer: POST /mcp -->
+          <div class="bracket-box bg-surface/95 border border-vermilion/60 p-4 glow-vermilion">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2 py-0.5 bg-vermilion text-white font-mono text-[10px] font-bold">POST /mcp</span>
+                <span class="font-display text-sm font-bold text-white">Capa Adaptadora MCP · Streamable HTTP (stateless)</span>
+              </div>
+              <span class="font-mono text-[10px] text-white/60">app/mcp/server.py · 5 HERRAMIENTAS TIPADAS</span>
+            </div>
+
+            <!-- 5 Typed Tools Grid -->
+            <div class="grid grid-cols-5 gap-2.5">
+              <div class="bg-obsidian/90 border border-allowed/40 p-2.5">
+                <div class="font-mono text-xs font-bold text-white">get_ruc</div>
+                <div class="font-mono text-[9px] text-white/50 mt-1">Consulta por RUC</div>
+                <span class="inline-block mt-2 px-1.5 py-0.5 bg-allowed/15 text-allowed border border-allowed/40 font-mono text-[9px]">read_only</span>
+              </div>
+              <div class="bg-obsidian/90 border border-allowed/40 p-2.5">
+                <div class="font-mono text-xs font-bold text-white">search_rucs</div>
+                <div class="font-mono text-[9px] text-white/50 mt-1">Búsqueda filtrada</div>
+                <span class="inline-block mt-2 px-1.5 py-0.5 bg-allowed/15 text-allowed border border-allowed/40 font-mono text-[9px]">read_only</span>
+              </div>
+              <div class="bg-obsidian/90 border border-infra/40 p-2.5">
+                <div class="font-mono text-xs font-bold text-white">create_ruc</div>
+                <div class="font-mono text-[9px] text-white/50 mt-1">Alta estricta DTO</div>
+                <span class="inline-block mt-2 px-1.5 py-0.5 bg-infra/15 text-infra border border-infra/40 font-mono text-[9px]">write</span>
+              </div>
+              <div class="bg-obsidian/90 border border-infra/40 p-2.5">
+                <div class="font-mono text-xs font-bold text-white">update_ruc</div>
+                <div class="font-mono text-[9px] text-white/50 mt-1">Merge parcial JSONB</div>
+                <span class="inline-block mt-2 px-1.5 py-0.5 bg-infra/15 text-infra border border-infra/40 font-mono text-[9px]">write</span>
+              </div>
+              <div class="bg-obsidian/90 border border-denied/60 p-2.5">
+                <div class="font-mono text-xs font-bold text-denied">delete_ruc</div>
+                <div class="font-mono text-[9px] text-white/50 mt-1">Requiere reason</div>
+                <span class="inline-block mt-2 px-1.5 py-0.5 bg-denied/15 text-denied border border-denied/50 font-mono text-[9px]">destructive</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Connecting SVG Dashed Laser Lines -->
+          <div class="h-10 w-full flex items-center justify-center">
+            <svg viewBox="0 0 800 40" class="w-full h-full">
+              <line x1="250" y1="0" x2="250" y2="34" stroke="#FF4D2D" stroke-width="2" class="animate-dash" />
+              <polygon points="245,30 255,30 250,38" fill="#FF4D2D" />
+              <line x1="550" y1="0" x2="550" y2="34" stroke="#4C8DFF" stroke-width="2" class="animate-dash" />
+              <polygon points="545,30 555,30 550,38" fill="#4C8DFF" />
+              <text x="400" y="24" fill="#8B949E" font-family="JetBrains Mono" font-size="10" text-anchor="middle">DELEGACIÓN DIRECTA A SERVICIOS EXISTENTES (SIN DUPLICAR LÓGICA)</text>
+            </svg>
+          </div>
+
+          <!-- Lower Existing App Base: ruc-mcp-demo -->
+          <div class="grid grid-cols-12 gap-4">
+            <div class="col-span-7 bg-surface/90 border border-white/15 p-3.5 flex items-center justify-between">
+              <div>
+                <div class="font-mono text-[10px] text-infra uppercase">APLICACIÓN BASE YA OPERATIVA</div>
+                <div class="font-display text-sm font-bold text-white mt-0.5">ruc-mcp-demo · Dashboard SSR (/) + API REST</div>
+                <div class="font-mono text-[10px] text-white/50 mt-1">GET /api/v1/rucs · POST /api/v1/rucs · GET /api/v1/audit-logs</div>
+              </div>
+              <span class="px-2 py-1 bg-allowed/15 text-allowed border border-allowed/40 font-mono text-[10px] font-bold">ACTIVO</span>
+            </div>
+            <div class="col-span-5 bg-surface/90 border border-white/15 p-3.5 flex items-center justify-between">
+              <div>
+                <div class="font-mono text-[10px] text-white/50 uppercase">PERSISTENCIA RELACIONAL</div>
+                <div class="font-display text-sm font-bold text-white mt-0.5">PostgreSQL</div>
+                <div class="font-mono text-[10px] text-white/50 mt-1">users · rucs (JSONB) · audit_logs</div>
+              </div>
+              <div class="font-mono text-xs text-vermilion font-bold tabular-nums">5 TABLAS</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom SubtitleOverlay Mockup -->
+        <div class="w-full bg-black/85 border-t border-white/10 px-6 py-2.5 text-center z-20">
+          <p class="font-display text-xs sm:text-sm text-white tracking-wide">
+            <span class="font-mono text-[10px] text-vermilion mr-2">[SUB]</span>
+            "Sobre nuestra aplicación demo ya operativa montamos el adaptador /mcp, exponiendo 5 herramientas tipadas con contratos estrictos."
+          </p>
+        </div>
+      </div>
+
+      <!-- Production Metadata Bar -->
+      <div class="mt-2.5 bg-surface border border-white/10 px-4 py-2.5 grid grid-cols-1 md:grid-cols-4 gap-3 font-mono text-[11px] tabular-nums">
+        <div><span class="text-white/40">DURACIÓN:</span> <span class="text-white font-semibold">35.0 s (00:30–01:05)</span></div>
+        <div><span class="text-white/40">RANGO @60FPS:</span> <span class="text-vermilion font-semibold">1,770 – 3,869 f (2,100 f)</span></div>
+        <div><span class="text-white/40">TRANSICIÓN:</span> <span class="text-infra">wipe(from-left) · 30 f</span></div>
+        <div><span class="text-white/40">CÁMARA / MOTION:</span> <span class="text-white/80">Grilla 3D en piso + aparición escalonada spring() de 5 tools</span></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCENE 03: SEGURIDAD Y ROLES (OAUTH 2.1 + MOD-11 + ANTI-OVERWRITE)     -->
+    <!-- ===================================================================== -->
+    <section class="scene-wrapper" data-scene-id="3">
+      <div class="storyboard-stage cad-grid-dark border border-white/20 shadow-2xl">
+        <!-- Persistent Top HUD Bar -->
+        <div class="w-full bg-[#0B0E14]/90 text-white px-5 py-2.5 flex items-center justify-between border-b border-white/10 z-20">
+          <div class="flex items-center gap-3 font-mono text-xs font-bold tracking-wider">
+            <span class="text-vermilion">03/05</span>
+            <span class="text-white/30">·</span>
+            <span>SEGURIDAD Y ROLES</span>
+          </div>
+          <div class="flex items-center gap-1.5 w-44">
+            <div class="h-1.5 flex-1 bg-vermilion"></div>
+            <div class="h-1.5 flex-1 bg-vermilion"></div>
+            <div class="h-1.5 flex-1 bg-vermilion shadow-[0_0_8px_#FF4D2D]"></div>
+            <div class="h-1.5 flex-1 bg-white/15"></div>
+            <div class="h-1.5 flex-1 bg-white/15"></div>
+          </div>
+        </div>
+
+        <!-- Scene 03 Body: Split-Screen Technical Lab -->
+        <div class="flex-1 grid grid-cols-12 gap-4 p-5 relative z-10 overflow-hidden">
+          <!-- Left 6 Cols: OAuth 2.1 + PKCE S256 -->
+          <div class="col-span-6 bracket-box bg-surface/90 border border-white/15 p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <span class="font-display text-sm font-bold text-white">IDENTIDAD · OAuth 2.1 + PKCE S256</span>
+                <span class="font-mono text-[10px] text-infra">RFC 9728 / DCR</span>
+              </div>
+
+              <!-- 4-Node Horizontal Flow -->
+              <div class="mt-4">
+                <svg viewBox="0 0 460 110" class="w-full h-auto">
+                  <!-- Connecting Laser Line -->
+                  <line x1="45" y1="45" x2="415" y2="45" stroke="#FF4D2D" stroke-width="2" class="animate-dash" />
+
+                  <!-- Node 1: 401 -->
+                  <rect x="6" y="20" width="90" height="50" fill="#11161F" stroke="#FF5C5C" stroke-width="1.5" />
+                  <text x="51" y="42" fill="#FF5C5C" font-family="JetBrains Mono" font-size="11" font-weight="700" text-anchor="middle">401</text>
+                  <text x="51" y="57" fill="#8B949E" font-family="JetBrains Mono" font-size="8" text-anchor="middle">Sin Token</text>
+
+                  <!-- Node 2: Login -->
+                  <rect x="122" y="20" width="95" height="50" fill="#11161F" stroke="#4C8DFF" stroke-width="1.5" />
+                  <text x="169" y="42" fill="#E6EDF3" font-family="JetBrains Mono" font-size="10" font-weight="700" text-anchor="middle">Login + DCR</text>
+                  <text x="169" y="57" fill="#8B949E" font-family="JetBrains Mono" font-size="8" text-anchor="middle">/oauth/authorize</text>
+
+                  <!-- Node 3: PKCE S256 -->
+                  <rect x="242" y="20" width="95" height="50" fill="#11161F" stroke="#FF4D2D" stroke-width="1.5" />
+                  <text x="289" y="42" fill="#FF4D2D" font-family="JetBrains Mono" font-size="10" font-weight="700" text-anchor="middle">PKCE S256</text>
+                  <text x="289" y="57" fill="#8B949E" font-family="JetBrains Mono" font-size="8" text-anchor="middle">SHA256(verifier)</text>
+
+                  <!-- Node 4: JWT HS256 -->
+                  <rect x="362" y="20" width="92" height="50" fill="#11161F" stroke="#56D364" stroke-width="1.5" />
+                  <text x="408" y="42" fill="#56D364" font-family="JetBrains Mono" font-size="10" font-weight="700" text-anchor="middle">JWT HS256</text>
+                  <text x="408" y="57" fill="#8B949E" font-family="JetBrains Mono" font-size="8" text-anchor="middle">role + exp</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- JWT Payload Inspector -->
+            <div class="bg-obsidian border border-white/10 p-3 font-mono text-[11px] tabular-nums">
+              <div class="text-[10px] text-white/40 mb-1.5">PAYLOAD DECODIFICADO · BEARER TOKEN</div>
+              <div class="text-white/80 leading-relaxed">
+                { <span class="text-infra">"sub"</span>: "u_operator_02", <span class="text-infra">"role"</span>: <span class="text-vermilion font-bold">"operator"</span>, <span class="text-infra">"scope"</span>: "mcp:write", <span class="text-infra">"exp"</span>: 14400 }
+              </div>
+            </div>
+          </div>
+
+          <!-- Right 6 Cols: Zero Trust Validation (Mod-11 + Anti-Overwrite) -->
+          <div class="col-span-6 flex flex-col gap-3.5 justify-between">
+            <!-- SUNAT Mod-11 Card -->
+            <div class="bg-surface/90 border border-white/15 p-3.5">
+              <div class="flex items-center justify-between border-b border-white/10 pb-1.5 mb-2.5">
+                <span class="font-display text-xs font-bold text-white">VALIDACIÓN SUNAT MÓDULO 11 (ZERO TRUST)</span>
+                <span class="font-mono text-[10px] text-white/50">app/schemas/ruc.py</span>
+              </div>
+              <div class="font-mono text-[10px] text-white/70 tabular-nums space-y-1.5">
+                <div class="flex justify-between bg-obsidian px-2.5 py-1.5 border border-white/10">
+                  <span>Pesos: <span class="text-infra">5,4,3,2,7,6,5,4,3,2</span></span>
+                  <span>Suma = <span class="text-white font-bold">98</span> · 11 - (98 % 11) = <span class="text-allowed font-bold">1</span></span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="bg-allowed/10 border border-allowed/50 px-2.5 py-1.5 flex items-center justify-between">
+                    <span class="text-white font-bold">2060182011<span class="text-allowed underline">1</span></span>
+                    <span class="text-allowed font-bold text-[9px]">VALID</span>
+                  </div>
+                  <div class="bg-denied/10 border border-denied/50 px-2.5 py-1.5 flex items-center justify-between">
+                    <span class="text-white font-bold">2060182011<span class="text-denied underline">2</span></span>
+                    <span class="text-denied font-bold text-[9px]">422 ERROR</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Anti-Overwrite Card -->
+            <div class="bg-surface/90 border border-warn/50 p-3.5 flex-1 flex flex-col justify-between">
+              <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                <span class="font-display text-xs font-bold text-white">REGLA ANTI-SOBRESCRITURA (DOS PASOS)</span>
+                <span class="px-1.5 py-0.5 bg-warn/15 text-warn font-mono text-[9px] font-bold">ADR-003</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 items-center my-auto pt-2 font-mono text-[10px]">
+                <div class="bg-obsidian border border-warn/50 p-2 text-center">
+                  <div class="text-white font-bold">create_ruc()</div>
+                  <div class="text-warn text-[9px] mt-1">CONFLICT_EXISTS</div>
+                </div>
+                <div class="bg-obsidian border border-white/20 p-2 text-center">
+                  <div class="text-white/80 font-bold">Confirmación</div>
+                  <div class="text-white/50 text-[9px] mt-1">Usuario valida</div>
+                </div>
+                <div class="bg-obsidian border border-allowed/50 p-2 text-center">
+                  <div class="text-allowed font-bold">update_ruc()</div>
+                  <div class="text-allowed/80 text-[9px] mt-1">ALLOWED + Merge</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom SubtitleOverlay Mockup -->
+        <div class="w-full bg-black/85 border-t border-white/10 px-6 py-2.5 text-center z-20">
+          <p class="font-display text-xs sm:text-sm text-white tracking-wide">
+            <span class="font-mono text-[10px] text-vermilion mr-2">[SUB]</span>
+            "Cada llamada exige un JWT emitido por OAuth 2.1 con PKCE, valida el RUC con Módulo 11 y bloquea sobrescrituras accidentales."
+          </p>
+        </div>
+      </div>
+
+      <!-- Production Metadata Bar -->
+      <div class="mt-2.5 bg-surface border border-white/10 px-4 py-2.5 grid grid-cols-1 md:grid-cols-4 gap-3 font-mono text-[11px] tabular-nums">
+        <div><span class="text-white/40">DURACIÓN:</span> <span class="text-white font-semibold">40.0 s (01:05–01:45)</span></div>
+        <div><span class="text-white/40">RANGO @60FPS:</span> <span class="text-vermilion font-semibold">3,840 – 6,239 f (2,400 f)</span></div>
+        <div><span class="text-white/40">TRANSICIÓN:</span> <span class="text-infra">slide(from-bottom) · 30 f</span></div>
+        <div><span class="text-white/40">CÁMARA / MOTION:</span> <span class="text-white/80">Flujo SVG láser izquierda + zoom a cálculo 98 % 11 = 1</span></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCENE 04: DEMO EN VIVO (SPLIT CHAT 40% + DASHBOARD SSR 60%)           -->
+    <!-- ===================================================================== -->
+    <section class="scene-wrapper" data-scene-id="4">
+      <div class="storyboard-stage cad-grid-dark border border-white/20 shadow-2xl">
+        <!-- Persistent Top HUD Bar -->
+        <div class="w-full bg-[#0B0E14]/90 text-white px-5 py-2.5 flex items-center justify-between border-b border-white/10 z-20">
+          <div class="flex items-center gap-3 font-mono text-xs font-bold tracking-wider">
+            <span class="text-vermilion">04/05</span>
+            <span class="text-white/30">·</span>
+            <span>DEMO EN VIVO</span>
+          </div>
+          <div class="flex items-center gap-1.5 w-44">
+            <div class="h-1.5 flex-1 bg-vermilion"></div>
+            <div class="h-1.5 flex-1 bg-vermilion"></div>
+            <div class="h-1.5 flex-1 bg-vermilion"></div>
+            <div class="h-1.5 flex-1 bg-vermilion shadow-[0_0_8px_#FF4D2D]"></div>
+            <div class="h-1.5 flex-1 bg-white/15"></div>
+          </div>
+        </div>
+
+        <!-- Scene 04 Body: 40% Chat / 60% Dashboard -->
+        <div class="flex-1 grid grid-cols-10 gap-4 p-5 relative z-10 overflow-hidden">
+          <!-- Left 40% (4 cols): Minimalist Chat + Role Pills -->
+          <div class="col-span-4 bg-surface/95 border border-white/15 p-3.5 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] text-white/50 uppercase mb-2">ROLES RBAC ACTIVOS (DOBLE CAPA)</div>
+              <div class="grid grid-cols-3 gap-1.5 font-mono text-[9px] text-center">
+                <div class="bg-vermilion/20 border border-vermilion text-white py-1 font-bold">viewer<br/><span class="text-vermilion">2 tools</span></div>
+                <div class="bg-obsidian border border-white/15 text-white/70 py-1">operator<br/><span class="text-infra">4 tools</span></div>
+                <div class="bg-obsidian border border-white/15 text-white/70 py-1">admin<br/><span class="text-allowed">5 tools</span></div>
+              </div>
+            </div>
+
+            <!-- Minimalist Chat Bubbles -->
+            <div class="space-y-2.5 my-auto py-2">
+              <div class="ml-6 bg-infra/20 border border-infra/40 p-2.5 text-xs text-white">
+                "Elimina el RUC 20601820111 de la base de datos."
+              </div>
+              <div class="mr-4 bg-obsidian border border-denied/60 p-2.5 font-mono text-[10px]">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-denied font-bold">JSON-RPC · FORBIDDEN</span>
+                  <span class="text-white/40">isError: true</span>
+                </div>
+                <div class="text-white/70">Rol 'operator' no autorizado para delete_ruc. Evento registrado.</div>
+              </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-2 font-mono text-[10px] text-white/40 flex justify-between">
+              <span>tools/list + tools/call</span>
+              <span class="text-vermilion">RBAC ENFORCED</span>
+            </div>
+          </div>
+
+          <!-- Right 60% (6 cols): Dashboard SSR Mockup -->
+          <div class="col-span-6 bracket-box bg-surface/95 border border-white/15 p-3.5 flex flex-col justify-between">
+            <!-- KPI Strip -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display text-xs font-bold text-white">Dashboard SSR (/) · Auditoría MCP (audit_logs)</span>
+                <span class="font-mono text-[9px] text-allowed">LIVE SYNC</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 font-mono tabular-nums">
+                <div class="bg-obsidian border border-white/10 px-2.5 py-1.5 flex justify-between items-center">
+                  <span class="text-[10px] text-white/50">RUCs</span>
+                  <span class="text-sm font-bold text-white">2</span>
+                </div>
+                <div class="bg-obsidian border border-allowed/40 px-2.5 py-1.5 flex justify-between items-center">
+                  <span class="text-[10px] text-allowed">ALLOWED</span>
+                  <span class="text-sm font-bold text-allowed">3</span>
+                </div>
+                <div class="bg-obsidian border border-denied/40 px-2.5 py-1.5 flex justify-between items-center">
+                  <span class="text-[10px] text-denied">DENIED</span>
+                  <span class="text-sm font-bold text-denied">2</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Audit Log Table -->
+            <div class="mt-2.5 border border-white/10 bg-obsidian overflow-hidden">
+              <table class="w-full text-left font-mono text-[10px] tabular-nums">
+                <thead class="bg-white/5 text-white/50 border-b border-white/10">
+                  <tr>
+                    <th class="px-2 py-1.5">ROL</th>
+                    <th class="px-2 py-1.5">TOOL</th>
+                    <th class="px-2 py-1.5">RUC / DETALLE</th>
+                    <th class="px-2 py-1.5 text-right">DECISIÓN</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5">
+                  <tr>
+                    <td class="px-2 py-1.5 text-white/80">viewer</td>
+                    <td class="px-2 py-1.5 text-infra">get_ruc</td>
+                    <td class="px-2 py-1.5 text-white/70">20601820111</td>
+                    <td class="px-2 py-1.5 text-right"><span class="px-1.5 py-0.5 bg-allowed/15 text-allowed">ALLOWED</span></td>
+                  </tr>
+                  <tr class="bg-denied/5">
+                    <td class="px-2 py-1.5 text-white/80">viewer</td>
+                    <td class="px-2 py-1.5 text-white">create_ruc</td>
+                    <td class="px-2 py-1.5 text-white/60">Bloqueo Capa 2</td>
+                    <td class="px-2 py-1.5 text-right"><span class="px-1.5 py-0.5 bg-denied/15 text-denied">DENIED</span></td>
+                  </tr>
+                  <tr class="bg-denied/5">
+                    <td class="px-2 py-1.5 text-white/80">operator</td>
+                    <td class="px-2 py-1.5 text-white">delete_ruc</td>
+                    <td class="px-2 py-1.5 text-white/60">Solo admin</td>
+                    <td class="px-2 py-1.5 text-right"><span class="px-1.5 py-0.5 bg-denied/15 text-denied">DENIED</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-2 py-1.5 text-white font-bold">admin</td>
+                    <td class="px-2 py-1.5 text-denied">delete_ruc</td>
+                    <td class="px-2 py-1.5 text-white/70">reason: "Duplicado"</td>
+                    <td class="px-2 py-1.5 text-right"><span class="px-1.5 py-0.5 bg-allowed/15 text-allowed">ALLOWED</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom SubtitleOverlay Mockup -->
+        <div class="w-full bg-black/85 border-t border-white/10 px-6 py-2.5 text-center z-20">
+          <p class="font-display text-xs sm:text-sm text-white tracking-wide">
+            <span class="font-mono text-[10px] text-vermilion mr-2">[SUB]</span>
+            "Si un viewer u operator intenta forzar una acción prohibida, el servidor la bloquea al instante y deja rastro forense en audit_logs."
+          </p>
+        </div>
+      </div>
+
+      <!-- Production Metadata Bar -->
+      <div class="mt-2.5 bg-surface border border-white/10 px-4 py-2.5 grid grid-cols-1 md:grid-cols-4 gap-3 font-mono text-[11px] tabular-nums">
+        <div><span class="text-white/40">DURACIÓN:</span> <span class="text-white font-semibold">55.0 s (01:45–02:40)</span></div>
+        <div><span class="text-white/40">RANGO @60FPS:</span> <span class="text-vermilion font-semibold">6,210 – 9,509 f (3,300 f)</span></div>
+        <div><span class="text-white/40">TRANSICIÓN:</span> <span class="text-infra">fade() · 30 f</span></div>
+        <div><span class="text-white/40">CÁMARA / MOTION:</span> <span class="text-white/80">Burbujas tipo chat + inserción animada de filas + pulso KPI DENIED</span></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SCENE 05: TU SERVIDOR (FORM 02 BADGE + .NET AGNOSTIC + SINGLE AGENT)  -->
+    <!-- ===================================================================== -->
+    <section class="scene-wrapper" data-scene-id="5">
+      <div class="storyboard-stage cad-grid-dark border border-white/20 shadow-2xl">
+        <!-- Persistent Top HUD Bar -->
+        <div class="w-full bg-[#0B0E14]/90 text-white px-5 py-2.5 flex items-center justify-between border-b border-white/10 z-20">
+          <div class="flex items-center gap-3 font-mono text-xs font-bold tracking-wider">
+            <span class="text-vermilion">05/05</span>
+            <span class="text-white/30">·</span>
+            <span>TU SERVIDOR</span>
+          </div>
+          <div class="flex items-center gap-1.5 w-44">
+            <div class="h-1.5 flex-1 bg-vermilion"></div>
+            <div class="h-1.5 flex-1 bg-vermilion"></div>
+            <div class="h-1.5 flex-1 bg-vermilion"></div>
+            <div class="h-1.5 flex-1 bg-vermilion"></div>
+            <div class="h-1.5 flex-1 bg-vermilion shadow-[0_0_8px_#FF4D2D]"></div>
+          </div>
+        </div>
+
+        <!-- Scene 05 Body -->
+        <div class="flex-1 p-5 flex flex-col justify-between gap-3 relative z-10 overflow-hidden">
+          <!-- Top Compact FORM 02 Badge + Language-Agnostic SDK Chips -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-paper text-ink px-3.5 py-2 border-l-4 border-vermilion">
+            <div class="font-mono text-[10px] font-bold tracking-tight">
+              <span class="bg-ink text-paper px-1.5 py-0.5 mr-2">FORM 02</span>
+              CÓMO INTEGRAR MCP EN TU PROYECTO ACTUAL · AGNÓSTICO DE LENGUAJE
+            </div>
+            <div class="flex items-center gap-1.5 font-mono text-[9px] font-bold">
+              <span class="px-2 py-0.5 bg-vermilion text-white shadow-sm">.NET / C# (ModelContextProtocol)</span>
+              <span class="px-2 py-0.5 bg-ink/10 text-ink border border-ink/20">Python (mcp)</span>
+              <span class="px-2 py-0.5 bg-ink/10 text-ink border border-ink/20">TypeScript (SDK)</span>
+              <span class="px-2 py-0.5 bg-ink/10 text-ink border border-ink/20">Java (Spring AI)</span>
+            </div>
+          </div>
+
+          <!-- Split-Screen: Left Folder Tree -> Existing Endpoints | Right Single-Agent Prompt -->
+          <div class="flex-1 grid grid-cols-12 gap-4 overflow-hidden">
+            <!-- Left 5 Cols: Resulting Agnostic Folder Tree -->
+            <div class="col-span-5 bg-surface/95 border border-white/15 p-3.5 flex flex-col justify-between">
+              <div class="font-mono text-[10px] text-white/50 uppercase">ESTRUCTURA ADAPTADORA GENERADA</div>
+              <div class="font-mono text-xs space-y-1.5 my-2">
+                <div class="text-white font-bold">tu-backend-produccion/</div>
+                <div class="pl-3 text-vermilion font-semibold">├── mcp/</div>
+                <div class="pl-7 text-white/90">├── server <span class="text-white/40 text-[10px]"># Expone /mcp</span></div>
+                <div class="pl-7 text-white/90">├── auth   <span class="text-white/40 text-[10px]"># OAuth 2.1 / JWT</span></div>
+                <div class="pl-7 text-white/90">├── rbac   <span class="text-white/40 text-[10px]"># Permisos por rol</span></div>
+                <div class="pl-7 text-white/90">└── audit  <span class="text-white/40 text-[10px]"># Registro forense</span></div>
+              </div>
+
+              <!-- Dashed Glowing SVG Connector to Existing Endpoints -->
+              <div>
+                <svg viewBox="0 0 300 28" class="w-full h-7">
+                  <line x1="150" y1="0" x2="150" y2="22" stroke="#FF4D2D" stroke-width="2" class="animate-dash" />
+                  <polygon points="145,18 155,18 150,26" fill="#FF4D2D" />
+                </svg>
+                <div class="bg-obsidian border border-infra/60 p-2 text-center font-mono text-[10px] text-infra font-bold">
+                  Tus Endpoints / Servicios Existentes (Intactos)
+                </div>
+              </div>
+            </div>
+
+            <!-- Right 7 Cols: Single-Agent Prompt Directive -->
+            <div class="col-span-7 bracket-box bg-surface/95 border border-vermilion/50 p-3.5 flex flex-col justify-between">
+              <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+                <span class="font-display text-xs font-bold text-white">DIRECTIVA ÚNICA PARA TU AGENTE DE IA</span>
+                <span class="font-mono text-[9px] text-vermilion">SIN MÚLTIPLES ROLES</span>
+              </div>
+              <div class="space-y-2 font-mono text-[10.5px] my-auto py-1">
+                <div class="flex gap-2.5 items-start bg-obsidian p-2 border-l-2 border-vermilion">
+                  <span class="text-vermilion font-bold">01</span>
+                  <span class="text-white/90"><strong class="text-white">Auditar stack y endpoints:</strong> lee versiones actuales y mapea los servicios de negocio disponibles.</span>
+                </div>
+                <div class="flex gap-2.5 items-start bg-obsidian p-2 border-l-2 border-vermilion">
+                  <span class="text-vermilion font-bold">02</span>
+                  <span class="text-white/90"><strong class="text-white">Instalar SDK MCP oficial:</strong> agrega el paquete oficial de tu lenguaje (ej. <span class="text-vermilion">ModelContextProtocol</span> en .NET).</span>
+                </div>
+                <div class="flex gap-2.5 items-start bg-obsidian p-2 border-l-2 border-vermilion">
+                  <span class="text-vermilion font-bold">03</span>
+                  <span class="text-white/90"><strong class="text-white">Crear carpeta mcp/ adaptadora:</strong> expone herramientas que llaman a tu lógica sin reescribirla.</span>
+                </div>
+                <div class="flex gap-2.5 items-start bg-obsidian p-2 border-l-2 border-vermilion">
+                  <span class="text-vermilion font-bold">04</span>
+                  <span class="text-white/90"><strong class="text-white">Blindar producción:</strong> exige OAuth 2.1, validación RBAC y registro en <span class="text-allowed">audit_logs</span>.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom SubtitleOverlay Mockup -->
+        <div class="w-full bg-black/85 border-t border-white/10 px-6 py-2.5 text-center z-20">
+          <p class="font-display text-xs sm:text-sm text-white tracking-wide">
+            <span class="font-mono text-[10px] text-vermilion mr-2">[SUB]</span>
+            "Con esta directiva única, tu agente integra el SDK oficial de MCP sobre tu servidor .NET o cualquier lenguaje, sin reescribir tu negocio."
+          </p>
+        </div>
+      </div>
+
+      <!-- Production Metadata Bar -->
+      <div class="mt-2.5 bg-surface border border-white/10 px-4 py-2.5 grid grid-cols-1 md:grid-cols-4 gap-3 font-mono text-[11px] tabular-nums">
+        <div><span class="text-white/40">DURACIÓN:</span> <span class="text-white font-semibold">52.0 s (02:40–03:30)</span></div>
+        <div><span class="text-white/40">RANGO @60FPS:</span> <span class="text-vermilion font-semibold">9,480 – 12,599 f (3,120 f)</span></div>
+        <div><span class="text-white/40">TRANSICIÓN:</span> <span class="text-infra">fade out a #0B0E14 · 60 f</span></div>
+        <div><span class="text-white/40">CÁMARA / MOTION:</span> <span class="text-white/80">Resaltado paso a paso 01→04 sincronizado con carpetas mcp/</span></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Interactive Storyboard State & Controls
+    (function () {
+      let isFullPdfView = false;
+      let currentScene = 1;
+
+      const sceneWrappers = document.querySelectorAll('.scene-wrapper');
+      const pills = document.querySelectorAll('.scene-pill');
+      const toggleBtn = document.getElementById('toggle-view-btn');
+      const exportBtn = document.getElementById('export-pdf-btn');
+
+      function updateView() {
+        sceneWrappers.forEach((wrapper) => {
+          const id = Number(wrapper.getAttribute('data-scene-id'));
+          if (isFullPdfView) {
+            wrapper.classList.remove('hidden-in-presentation');
+          } else {
+            if (id === currentScene) {
+              wrapper.classList.remove('hidden-in-presentation');
+            } else {
+              wrapper.classList.add('hidden-in-presentation');
+            }
+          }
+        });
+
+        pills.forEach((pill) => {
+          const id = Number(pill.getAttribute('data-scene'));
+          if (!isFullPdfView && id === currentScene) {
+            pill.classList.add('border-vermilion', 'bg-vermilion/15', 'text-white');
+            pill.classList.remove('border-white/15', 'bg-white/5', 'text-white/70');
+          } else {
+            pill.classList.remove('border-vermilion', 'bg-vermilion/15', 'text-white');
+            pill.classList.add('border-white/15', 'bg-white/5', 'text-white/70');
+          }
+        });
+
+        toggleBtn.textContent = isFullPdfView ? 'Vista Presentación' : 'Vista Completa PDF';
+      }
+
+      pills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          currentScene = Number(pill.getAttribute('data-scene'));
+          isFullPdfView = false;
+          updateView();
+        });
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        isFullPdfView = !isFullPdfView;
+        updateView();
+      });
+
+      exportBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      // Keyboard navigation in Presentation Mode
+      document.addEventListener('keydown', (e) => {
+        if (isFullPdfView) return;
+        if (e.key === 'ArrowRight' && currentScene < 5) {
+          currentScene++;
+          updateView();
+        } else if (e.key === 'ArrowLeft' && currentScene > 1) {
+          currentScene--;
+          updateView();
+        }
+      });
+
+      // Initialize in Presentation Mode on Scene 01
+      updateView();
+    })();
+  </script>
+</body>
+</html>
