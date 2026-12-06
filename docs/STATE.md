@@ -1,7 +1,7 @@
 # STATE.md — Estado del Proyecto (`ruc-mcp-video`)
 
 **Última actualización:** 2026-12-06
-**Fase actual:** Fase 3 en curso — Handoffs 01, 02 y 03 COMPLETADOS. Siguiente: Handoff 04 (`frontend-ui`).
+**Fase actual:** Fase 3 completada — Handoffs 01, 02, 03 y 04 (`frontend-ui`) COMPLETADOS. Listo para Handoff 05 (`qa-auditor`).
 **Rama de trabajo:** `dev` (desde commit base en `main`).
 
 ---
@@ -23,7 +23,7 @@
 | 1 | `docs/handoffs/01-frontend-ui-scaffold-and-core.md` | `frontend-ui` | COMPLETADO | Scaffold raíz Remotion 4, `timeline.ts` (60fps), `tokens.ts`, `fixtures.ts`, `subtitles.ts` (ver §4) |
 | 2 | `docs/handoffs/02-frontend-ui-primitives-and-chrome.md` | `frontend-ui` | COMPLETADO | Primitivas CAD/Láser/`FORM` + `SectionHud`, `SubtitleOverlay`, `AudioTrack`, marcos (ver §5) |
 | 3 | `docs/handoffs/03-frontend-ui-scenes-01-02-03.md` | `frontend-ui` | COMPLETADO | Escenas 1, 2 y 3 (Puente MCP, Capa sobre App, OAuth 2.1 + Mod-11 + Anti-sobrescritura) (ver §6) |
-| 4 | `docs/handoffs/04-frontend-ui-scenes-04-05-root.md` | `frontend-ui` | PENDIENTE | Escenas 4 y 5 (RBAC en vivo + Adopción `.NET`/Agente único) y `src/Root.tsx` |
+| 4 | `docs/handoffs/04-frontend-ui-scenes-04-05-root.md` | `frontend-ui` | COMPLETADO | Escenas 4 y 5 (RBAC en vivo + Adopción `.NET`/Agente único) y `src/Root.tsx` (ver §7) |
 | 5 | `docs/handoffs/05-qa-auditor-verification.md` | `qa-auditor` | PENDIENTE | Auditoría TypeScript, determinismo, fidelidad `video-brief.md` y capturas `still` |
 
 ---
@@ -98,3 +98,27 @@
 - `npx tsc --noEmit` → 0 errores; toda animación parametrizada mediante `sec(s, fps)`.
 - Auditoría de determinismo → 0 coincidencias prohibidas.
 - 5 capturas `still` renderizadas e inspeccionadas visualmente (puente MCP, catálogo de 5 tools, OAuth/JWT, Mod-11 y `CONFLICT_EXISTS`).
+
+---
+
+## 7. Registro de Ejecución — Handoff 04 (`frontend-ui`, 2026-12-06)
+
+### Archivos creados y actualizados
+- `src/components/domain/`:
+  - `AuditLogTable.tsx`: tabla reactiva de `audit_logs` mostrando hora, rol, tool MCP, RUC, decisión (`ALLOWED` / `DENIED`) y realce forense de `audit_logs.detail` (`reason: "Registro duplicado de prueba"`).
+  - `RucTableMock.tsx`: pestaña **Directorio RUC** con alta animada del RUC válido `20131312955` (SUNAT) y drawer de inspección `extra_data` JSONB.
+  - `SingleAgentPromptSplit.tsx`: prompt copiable para un único agente de IA (auditar → instalar SDK oficial → envolver servicios con OAuth 2.1 + DTO + RBAC + `audit_logs`) sincronizado con checklist reactiva.
+  - `AgnosticFolderTree.tsx`: árbol `tu-proyecto/mcp/` (`server`, `tools`, `auth_rbac`, `audit`) + `Program.cs` (`.NET / C#` `MapMcp("/mcp")`).
+- `src/scenes/`:
+  - `Scene04RbacAuditDemo.tsx` (`44.0 s` | `2640 f`): demostración `SplitWorkspace` (`42%` `MinimalChatFrame` / `58%` `DashboardFrame`) recorriendo `viewer` (`2/5`), `operator` (`4/5`) y `admin` (`5/5`).
+  - `Scene05AdoptInYourServer.tsx` (`32.0 s` | `1920 f`): corte claro `FORM 02` (`0.0–9.0 s`, `.NET / C#` destacado) + flujo con agente único + carpeta `mcp/` + 3 pilares Zero Trust + fade out final (`31.0–32.0 s`).
+- Ensamblaje raíz:
+  - `src/VideoComposition.tsx`: `<TransitionSeries>` con las 5 escenas y las 4 transiciones exactas (`slide from-right`, `wipe from-left`, `slide from-bottom`, `fade`, de `0.5 s` / `30 f`), más `<SectionHud />`, `<SubtitleOverlay />` y `<AudioTrack />` montados encima.
+  - `src/Root.tsx`: registra `RucMcpFullVideo` (`1920x1080`, `60 fps`, `10800` frames, `defaultProps: { audioSrc: "audio/locucion.mp3" }`) y las 5 composiciones individuales.
+  - `src/index.ts`: actualizado a `registerRoot(RemotionRoot)`.
+
+### Verificación
+- `npx tsc --noEmit` → 0 errores.
+- `npx remotion compositions` → lista `RucMcpFullVideo` (`60 fps`, `1920x1080`, `10800` frames = `180.00 sec`) y las 5 escenas aisladas (`1920`, `2040`, `2400`, `2640`, `1920` frames).
+- Auditoría de determinismo en `src/**` → 0 usos de `Math.random`, `Date.now`, `new Date()`, `setTimeout`, `setInterval`, `@keyframes` o `transition:` CSS.
+- Muestreo visual con `npx remotion still` sobre `RucMcpFullVideo` en frames `600`, `7200`, `7740`, `8700`, `9100`, `9900`, `10320` y `10650` inspeccionado sin recortes ni solapamientos.

@@ -158,7 +158,7 @@ const Form01ManualVsMcpBlock: React.FC = () => {
     <FormCutLayout
       formLabel="FORM 01"
       kicker="COMPARATIVA OPERATIVA · FLUJO TRADICIONAL VS. PROTOCOLO MCP"
-      title="De copiar y pegar a invocar herramientas de tu servidor"
+      title="Del proceso manual a herramientas MCP"
     >
       <div style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 72px 1fr", gap: 0, height: "100%" }}>
         {/* Columna izquierda: Flujo Manual (tachado progresivo en #FF4D2D) */}

@@ -292,8 +292,8 @@ export const MinimalChatFrame: React.FC<MinimalChatFrameProps> = ({
           minHeight: 0,
           display: "flex",
           flexDirection: "column",
-          gap: 14,
-          padding: "18px 20px",
+          gap: 10,
+          padding: "12px 18px",
           overflow: "hidden",
         }}
       >
@@ -337,8 +337,8 @@ export const MinimalChatFrame: React.FC<MinimalChatFrameProps> = ({
                 maxWidth: isUser ? "88%" : "100%",
                 display: "flex",
                 flexDirection: "column",
-                gap: 8,
-                padding: "12px 16px",
+                gap: 6,
+                padding: "10px 14px",
                 borderRadius: radius.md,
                 border: `1px solid ${bubbleBorder}`,
                 backgroundColor: bubbleBg,
@@ -437,7 +437,7 @@ export const MinimalChatFrame: React.FC<MinimalChatFrameProps> = ({
                         highlightKeys={msg.jsonRpc.highlightKeys}
                         highlightFromSec={appearSec + 0.2}
                         accentColor={msg.jsonRpc.isError ? semantic.denied : laser.main}
-                        fontSize={17}
+                        fontSize={15}
                       />
                     </div>
                   ) : null}
