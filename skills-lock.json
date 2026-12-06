@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "remotion-best-practices": {
+      "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
+      "computedHash": "a3fa3a2e4dec900c3d77face87276c75888da901cf65f4c3ce5581ce7880f521",
+      "skillPath": "skills/remotion-best-practices/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "remotion-create": {
+      "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
+      "computedHash": "56c2b59c524e14be3bb0ab188dc23563907064cd1e51bdec6f014764abfe2e6f",
+      "skillPath": "skills/remotion-create/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    },
+    "remotion-render": {
+      "commit": "10b5cd071dbddba63e0cf14f651a0dea529eae53",
+      "computedHash": "de172a6218f6361927f19ad200fc5a58c3a9a60429b4bcf891d7f608dd8d5247",
+      "skillPath": "skills/remotion-render/SKILL.md",
+      "source": "remotion-dev/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
