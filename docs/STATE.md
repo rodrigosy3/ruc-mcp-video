@@ -1,7 +1,7 @@
 # STATE.md — Estado del Proyecto (`ruc-mcp-video`)
 
 **Última actualización:** 2026-12-06
-**Fase actual:** Fase 2 completada — Contratos, Storyboards y Handoffs congelados. Listo para ejecución de `frontend-ui`.
+**Fase actual:** Fase 3 en curso — Handoff 01 (scaffold + núcleo) COMPLETADO. Siguiente: Handoff 02 (`frontend-ui`).
 **Rama de trabajo:** `dev` (desde commit base en `main`).
 
 ---
@@ -20,7 +20,7 @@
 ## 2. Tablero de Handoffs
 | Orden | Archivo de Handoff | Rol | Estado | Notas |
 | :---: | :--- | :--- | :---: | :--- |
-| 1 | `docs/handoffs/01-frontend-ui-scaffold-and-core.md` | `frontend-ui` | PENDIENTE | Scaffold raíz Remotion 4, `timeline.ts` (60fps), `tokens.ts`, `fixtures.ts`, `subtitles.ts` |
+| 1 | `docs/handoffs/01-frontend-ui-scaffold-and-core.md` | `frontend-ui` | COMPLETADO | Scaffold raíz Remotion 4, `timeline.ts` (60fps), `tokens.ts`, `fixtures.ts`, `subtitles.ts` (ver §4) |
 | 2 | `docs/handoffs/02-frontend-ui-primitives-and-chrome.md` | `frontend-ui` | PENDIENTE | Primitivas CAD/Láser/`FORM` + `SectionHud`, `SubtitleOverlay`, `AudioTrack`, marcos |
 | 3 | `docs/handoffs/03-frontend-ui-scenes-01-02-03.md` | `frontend-ui` | PENDIENTE | Escenas 1, 2 y 3 (Puente MCP, Capa sobre App, OAuth 2.1 + Mod-11 + Anti-sobrescritura) |
 | 4 | `docs/handoffs/04-frontend-ui-scenes-04-05-root.md` | `frontend-ui` | PENDIENTE | Escenas 4 y 5 (RBAC en vivo + Adopción `.NET`/Agente único) y `src/Root.tsx` |
@@ -34,3 +34,29 @@
 - `docs/technical-script.md` (`180 s` / `10,800 f` @60fps)
 - `docs/storyboards.md` (wireframes 16:9 + Mermaid listo para Excalidraw)
 - `docs/storyboard-ruc-mcp-video.html` (presentación interactiva 16:9 / exportación PDF)
+
+---
+
+## 4. Registro de Ejecución — Handoff 01 (`frontend-ui`, 2026-12-06)
+
+### Dependencias instaladas (aprobadas por el usuario, versiones exactas)
+- `remotion`, `@remotion/cli`, `@remotion/transitions`, `@remotion/google-fonts`, `@remotion/media` → `4.0.548`
+- `react` / `react-dom` → `19.3.1` · dev: `typescript` `5.9.3`, `@types/react` `19.3.3`
+
+### Archivos creados
+- Raíz: `package.json`, `package-lock.json`, `tsconfig.json` (`strict: true`), `remotion.config.ts` (sin Tailwind), `.gitignore` (`node_modules/`, `out/`, `build/`, `.env*`, `*.log`; **no** ignora `.agents/` ni `skills-lock.json`).
+- `src/config/timeline.ts`: `VIDEO_FPS = 60`, `sec()`, `SCENES` (con sub-bloques del guion), `TOTAL_DURATION_FRAMES` dinámico con guardia contractual (`10800`), `getSceneGlobalRange`, `toGlobalSec`, `getActiveSectionAtGlobalFrame` (cambio de sección en el punto medio de cada transición; `progress` = global, `sectionProgress` = local) y `formatTimecode`.
+- `src/theme/tokens.ts`: paleta de `AGENTS.md` §4, superficies oscura/`FORM`, Inter + JetBrains Mono vía `@remotion/google-fonts` (subset `latin`), escala tipográfica, `tabularNums`, radios, área segura `1820x870`, sombras y `glow()`.
+- `src/data/fixtures.ts`: 5 herramientas (solo `delete_ruc` con `destructive_hint`; `get_ruc`/`search_rucs` con `read_only_hint`), RBAC 2/4/5, Mod-11 puro + desglose literal de `20601820111`, `20601820112` (`422 VALIDATION_ERROR`), segundo RUC `20131312955` (SUNAT), OAuth 2.1/DCR/PKCE/JWT sintéticos (dominio `ruc-mcp-demo.example`), JSON-RPC, flujo `CONFLICT_EXISTS`, 6 eventos `audit_logs` con `appearAtLocalSec` (KPIs 1/0/0 → 4/2/0), snippets `app/main.py` y `Program.cs`, SDKs, prompt de agente único, árbol `mcp/` y 3 pilares.
+- `src/data/subtitles.ts`: 47 cues (≤ 2 líneas, ≤ 55 caracteres por línea) en tiempos locales + `resolveSubtitles(fps)` / `getSubtitleAtGlobalFrame`.
+- `src/index.ts`: raíz provisional `CoreBootstrap` (sin `Root.tsx`); **Handoff 04 debe reemplazarla** por `registerRoot(RemotionRoot)`.
+- `public/audio/.gitkeep`.
+
+### Verificación
+- `npx tsc --noEmit` → 0 errores.
+- Script de verificación (fuera del repo): `TOTAL_DURATION_FRAMES === 10800`, rangos globales `0–1919 / 1890–3929 / 3900–6299 / 6270–8909 / 8880–10799`, `FORM 01` = f300–959, `FORM 02` = f8880–9419, todos los RUC válidos cumplen Mod-11, subtítulos `0.0–179.0 s` sin solapamientos y cubriendo cada sub-bloque.
+
+### Notas para siguientes handoffs
+- `npm audit` reporta 6 vulnerabilidades altas en `ws` (dependencia transitiva de `@remotion/cli`/Studio, solo servidor local de desarrollo). No aplicar `npm audit fix --force` (degradaría a Remotion 3.x).
+- npm 12 bloqueó el `postinstall` de `esbuild`; se verificó que `esbuild` funciona igualmente (binario de plataforma presente).
+- Aún no se ejecutó `npx remotion still` (requiere descargar Chrome Headless Shell); recomendado en Handoff 02 al existir primitivas visuales.
