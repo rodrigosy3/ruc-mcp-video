@@ -1,13 +1,11 @@
 import type { CSSProperties } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { sec } from "../../config/timeline";
-import { DCR_CLIENT_FIXTURE, PKCE_FIXTURE } from "../../data/fixtures";
 import {
   cad,
   fontWeight,
   fonts,
   laser,
-  letterSpacing,
   radius,
   semantic,
   shadows,
@@ -20,77 +18,71 @@ import { clampInterpolate, EASE, lerp, oscillate, springIn } from "../primitives
 interface HandshakeRow {
   readonly id: string;
   readonly atSec: number;
-  /** Índices de carril origen -> destino (`0`: Cliente MCP, `1`: oauth_routes.py, `2`: Usuario). */
   readonly fromLane: 0 | 1 | 2;
   readonly toLane: 0 | 1 | 2;
   readonly methodPath: string;
   readonly summary: string;
-  readonly detail: string;
   readonly badge: BadgeStatus;
   readonly badgeLabel?: string;
   readonly color: string;
 }
 
 const LANES = [
-  { id: "client", title: "Cliente MCP", subtitle: "ChatGPT Web / Móvil", color: semantic.mcp },
-  { id: "server", title: "app/api/oauth_routes.py", subtitle: "OAuth 2.1 + Guardia /mcp", color: laser.main },
-  { id: "human", title: "Usuario", subtitle: "Consentimiento humano", color: semantic.allowed },
+  { id: "client", title: "Cliente MCP", color: semantic.mcp },
+  { id: "server", title: "oauth_routes.py", color: laser.main },
+  { id: "human", title: "Usuario", color: semantic.allowed },
 ] as const;
 
+// Tiempos locales exactos de Escena 3.1 alineados con locucion.mp3.
 const HANDSHAKE_ROWS: readonly HandshakeRow[] = [
   {
     id: "step-401",
     atSec: 0.6,
     fromLane: 0,
     toLane: 1,
-    methodPath: "POST /mcp (sin token)",
-    summary: "Rechazo inmediato + cabecera WWW-Authenticate",
-    detail: 'resource_metadata=".../.well-known/oauth-protected-resource"',
+    methodPath: "POST /mcp",
+    summary: "Sin token · WWW-Authenticate",
     badge: "401",
     color: semantic.denied,
   },
   {
     id: "step-wellknown",
-    atSec: 2.8,
+    atSec: 5.05,
     fromLane: 0,
     toLane: 1,
-    methodPath: "GET /.well-known/*",
-    summary: "Descubrimiento RFC 9728 + RFC 8414",
-    detail: 'code_challenge_methods_supported: ["S256"]',
+    methodPath: "/.well-known/*",
+    summary: "Descubre el servidor",
     badge: "200",
     color: semantic.mcp,
   },
   {
     id: "step-dcr",
-    atSec: 4.8,
+    atSec: 6.55,
     fromLane: 0,
     toLane: 1,
     methodPath: "POST /oauth/register",
-    summary: "Registro dinámico DCR + validación redirect_uris",
-    detail: `client_id: "${DCR_CLIENT_FIXTURE.clientId}"`,
+    summary: "Registro dinámico (DCR)",
     badge: "201",
     color: semantic.mcp,
   },
   {
     id: "step-login",
-    atSec: 7.1,
+    atSec: 8.15,
     fromLane: 2,
     toLane: 1,
-    methodPath: "GET/POST /oauth/authorize",
-    summary: "Login humano en oauth_login.html",
-    detail: `CSRF + PKCE S256 (${PKCE_FIXTURE.codeChallenge.slice(0, 18)}…)`,
+    methodPath: "/oauth/authorize",
+    summary: "Login humano + CSRF",
     badge: "302",
     badgeLabel: "PKCE S256",
     color: semantic.allowed,
   },
   {
     id: "step-token",
-    atSec: 9.6,
+    atSec: 11.25,
     fromLane: 0,
     toLane: 1,
     methodPath: "POST /oauth/token",
-    summary: "Verifica SHA256(code_verifier) y emite JWT",
-    detail: "Código marcado de un solo uso (anti-replay) · role: operator",
+    summary: "Verifica code_verifier y emite JWT",
     badge: "200",
     badgeLabel: "JWT HS256",
     color: laser.main,
@@ -103,16 +95,14 @@ export interface OAuthHandshakeRailProps {
 }
 
 /**
- * Diagrama animado de 3 carriles (`Cliente MCP`, `app/api/oauth_routes.py`, `Usuario`)
- * para la secuencia completa OAuth 2.1 + DCR + PKCE `S256`.
+ * Carril limpio de 3 actores (`Cliente MCP`, `oauth_routes.py`, `Usuario`)
+ * sincronizado paso a paso con la narración de OAuth 2.1.
  */
-export const OAuthHandshakeRail: React.FC<OAuthHandshakeRailProps> = ({ delaySec = 0.15, style }) => {
+export const OAuthHandshakeRail: React.FC<OAuthHandshakeRailProps> = ({ delaySec = 0.2, style }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const panelIn = springIn({ frame, fps, delaySec, preset: "soft" });
   const flowPulse = 0.5 + 0.5 * oscillate(frame, fps, 1.8);
-
-  // Coordenadas porcentuales de los centros de los 3 carriles.
   const laneCentersPct = [16.66, 50, 83.33] as const;
 
   return (
@@ -121,7 +111,7 @@ export const OAuthHandshakeRail: React.FC<OAuthHandshakeRailProps> = ({ delaySec
         position: "relative",
         display: "flex",
         flexDirection: "column",
-        padding: "22px 26px",
+        padding: "24px 28px",
         backgroundColor: cad.surface,
         borderRadius: radius.lg,
         border: `1px solid ${cad.border}`,
@@ -129,7 +119,7 @@ export const OAuthHandshakeRail: React.FC<OAuthHandshakeRailProps> = ({ delaySec
         fontFamily: fonts.sans,
         color: cad.textPrimary,
         opacity: panelIn,
-        translate: `${lerp(-32, 0, panelIn)}px 0px`,
+        translate: `${lerp(-28, 0, panelIn)}px 0px`,
         overflow: "hidden",
         ...style,
       }}
@@ -145,8 +135,7 @@ export const OAuthHandshakeRail: React.FC<OAuthHandshakeRailProps> = ({ delaySec
         }}
       />
 
-      {/* Encabezados de los 3 carriles */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 16, zIndex: 2 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 18, zIndex: 2 }}>
         {LANES.map((lane, idx) => {
           const laneIn = springIn({ frame, fps, delaySec: delaySec + idx * 0.1, preset: "gentle" });
           return (
@@ -159,21 +148,17 @@ export const OAuthHandshakeRail: React.FC<OAuthHandshakeRailProps> = ({ delaySec
                 backgroundColor: withAlpha(lane.color, 0.08),
                 textAlign: "center",
                 opacity: laneIn,
-                translate: `0px ${lerp(12, 0, laneIn)}px`,
               }}
             >
-              <div style={{ ...tabularNums, fontSize: 18, fontWeight: fontWeight.bold, color: lane.color }}>
+              <div style={{ ...tabularNums, fontSize: 19, fontWeight: fontWeight.bold, color: lane.color }}>
                 {lane.title}
               </div>
-              <div style={{ fontSize: 14, color: cad.textSecondary, marginTop: 2 }}>{lane.subtitle}</div>
             </div>
           );
         })}
       </div>
 
-      {/* Área de carriles + pasos */}
-      <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 12 }}>
-        {/* Guías verticales de los 3 carriles */}
+      <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 14 }}>
         {laneCentersPct.map((pct, i) => (
           <div
             key={i}
@@ -192,16 +177,15 @@ export const OAuthHandshakeRail: React.FC<OAuthHandshakeRailProps> = ({ delaySec
         {HANDSHAKE_ROWS.map((row, idx) => {
           const startFrame = sec(row.atSec, fps);
           const rowIn = springIn({ frame, fps, delaySec: row.atSec, preset: "gentle" });
+          const reached = frame >= startFrame;
           const nextRow = HANDSHAKE_ROWS[idx + 1];
-          const isCurrent =
-            frame >= startFrame && (nextRow === undefined || frame < sec(nextRow.atSec, fps));
+          const isCurrent = reached && (nextRow === undefined || frame < sec(nextRow.atSec, fps));
 
           const fromPct = laneCentersPct[row.fromLane];
           const toPct = laneCentersPct[row.toLane];
           const leftPct = Math.min(fromPct, toPct);
           const spanPct = Math.abs(toPct - fromPct);
-          const goingRight = toPct > fromPct;
-          const beamP = clampInterpolate(frame, [startFrame, startFrame + sec(0.55, fps)], [0, 1], EASE.out);
+          const beamP = clampInterpolate(frame, [startFrame, startFrame + sec(0.45, fps)], [0, 1], EASE.out);
 
           return (
             <div
@@ -211,78 +195,62 @@ export const OAuthHandshakeRail: React.FC<OAuthHandshakeRailProps> = ({ delaySec
                 zIndex: 2,
                 display: "flex",
                 flexDirection: "column",
-                gap: 6,
-                padding: "11px 16px",
+                gap: 8,
+                padding: "13px 18px",
                 borderRadius: radius.md,
-                backgroundColor: withAlpha(cad.background, isCurrent ? 0.92 : 0.74),
+                backgroundColor: withAlpha(cad.background, isCurrent ? 0.92 : 0.7),
                 border: `1px solid ${isCurrent ? row.color : cad.border}`,
                 boxShadow: isCurrent
                   ? `0 0 ${Math.round(16 + 8 * flowPulse)}px ${withAlpha(row.color, 0.24)}`
                   : "none",
-                opacity: Math.min(1, rowIn * 1.4),
-                translate: `0px ${lerp(16, 0, rowIn)}px`,
+                opacity: reached ? Math.min(1, rowIn * 1.4) : 0.22,
+                translate: `0px ${lerp(12, 0, reached ? rowIn : 1)}px`,
               }}
             >
-              {/* Conector direccional entre carriles */}
-              <div style={{ position: "relative", height: 10, width: "100%" }}>
+              <div style={{ position: "relative", height: 8, width: "100%" }}>
                 <div
                   style={{
                     position: "absolute",
                     left: `${leftPct}%`,
-                    top: 4,
+                    top: 3,
                     height: 2.5,
                     width: `${spanPct * beamP}%`,
-                    transformOrigin: goingRight ? "left center" : "right center",
                     backgroundColor: row.color,
-                    boxShadow: `0 0 10px ${withAlpha(row.color, 0.65)}`,
                   }}
                 />
-                <div
-                  style={{
-                    position: "absolute",
-                    left: `${lerp(fromPct, toPct, beamP)}%`,
-                    top: 5,
-                    width: 9,
-                    height: 9,
-                    borderRadius: 999,
-                    translate: "-50% -50%",
-                    backgroundColor: row.color,
-                    opacity: beamP > 0 ? 1 : 0,
-                  }}
-                />
+                {reached ? (
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: `${lerp(fromPct, toPct, beamP)}%`,
+                      top: 4,
+                      width: 8,
+                      height: 8,
+                      borderRadius: 999,
+                      translate: "-50% -50%",
+                      backgroundColor: row.color,
+                    }}
+                  />
+                ) : null}
               </div>
 
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-                  <span
-                    style={{
-                      ...tabularNums,
-                      fontSize: 13,
-                      fontWeight: fontWeight.bold,
-                      letterSpacing: letterSpacing.wide,
-                      color: row.color,
-                      padding: "2px 7px",
-                      borderRadius: 4,
-                      backgroundColor: withAlpha(row.color, 0.14),
-                    }}
-                  >
-                    0{idx + 1}
-                  </span>
-                  <span style={{ ...tabularNums, fontSize: 18, fontWeight: fontWeight.bold, color: cad.textPrimary }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+                  <span style={{ ...tabularNums, fontSize: 19, fontWeight: fontWeight.bold, color: cad.textPrimary }}>
                     {row.methodPath}
                   </span>
-                  <span style={{ fontSize: 17, color: cad.textSecondary }}>· {row.summary}</span>
+                  <span style={{ fontSize: 18, color: cad.textSecondary }}>· {row.summary}</span>
                 </div>
-                <StatusBadge
-                  status={row.badge}
-                  label={row.badgeLabel}
-                  size="sm"
-                  delaySec={row.atSec + 0.18}
-                  pulse={isCurrent}
-                />
+                {reached ? (
+                  <StatusBadge
+                    status={row.badge}
+                    label={row.badgeLabel}
+                    size="sm"
+                    delaySec={row.atSec + 0.1}
+                    pulse={isCurrent}
+                  />
+                ) : null}
               </div>
-
-              <div style={{ ...tabularNums, fontSize: 14, color: cad.textSecondary }}>{row.detail}</div>
             </div>
           );
         })}

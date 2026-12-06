@@ -4,52 +4,34 @@ import { ConflictFlowCard } from "../components/domain/ConflictFlowCard";
 import { JwtAnatomyCard } from "../components/domain/JwtAnatomyCard";
 import { Mod11Calculator } from "../components/domain/Mod11Calculator";
 import { OAuthHandshakeRail } from "../components/domain/OAuthHandshakeRail";
-import { CadGridBackground, SafeArea, StatusBadge, lerp, springIn } from "../components/primitives";
+import { CadGridBackground, SafeArea, lerp, springIn } from "../components/primitives";
 import { sec } from "../config/timeline";
-import { cad, fontSize, fontWeight, fonts, laser, letterSpacing, semantic } from "../theme/tokens";
+import { cad, fontWeight, fonts, laser, semantic, tabularNums } from "../theme/tokens";
 
 // ── Bloque 3.1 (0.0 – 14.0 s): Handshake OAuth 2.1 + PKCE + JWT ────────────
 const OAuthHandshakeBlock: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-
-  // Respeta margen inicial de 0.5 s: cabecera estable y pasos de red desde 0.6 s.
-  const headIn = springIn({ frame, fps, delaySec: 0.5, preset: "soft" });
+  const headIn = springIn({ frame, fps, delaySec: 0.45, preset: "soft" });
 
   return (
-    <CadGridBackground focal={{ x: 64, y: 48 }} haloIntensity={0.6}>
-      <SafeArea style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            fontFamily: fonts.sans,
-            opacity: headIn,
-            translate: `0px ${lerp(12, 0, headIn)}px`,
-          }}
-        >
-          <div>
-            <div
-              style={{
-                fontSize: fontSize.micro,
-                color: semantic.mcp,
-                fontWeight: fontWeight.bold,
-                letterSpacing: letterSpacing.hud,
-              }}
-            >
-              PILAR 01 · IDENTIDAD HUMANA VERIFICADA
-            </div>
-            <div style={{ fontSize: 42, fontWeight: fontWeight.heavy, color: cad.textPrimary, marginTop: 2 }}>
-              OAuth 2.1 + Registro Dinámico (DCR) + PKCE S256
-            </div>
+    <CadGridBackground focal={{ x: 64, y: 48 }} haloIntensity={0.55}>
+      <SafeArea style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div style={{ fontFamily: fonts.sans, opacity: headIn, translate: `0px ${lerp(12, 0, headIn)}px` }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ width: 3, height: 18, backgroundColor: laser.main }} />
+            <span style={{ ...tabularNums, fontSize: 18, color: cad.textSecondary }}>
+              OAuth 2.1 / app/api/oauth_routes.py
+            </span>
           </div>
-          <StatusBadge status="401" label="Sin token → 401 inmediato" size="sm" delaySec={0.6} />
+          <div style={{ fontSize: 50, fontWeight: fontWeight.heavy, color: cad.textPrimary, marginTop: 6 }}>
+            Cómo obtiene el cliente su token
+          </div>
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "1.34fr 0.96fr", gap: 26 }}>
+        <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "1.32fr 0.88fr", gap: 28 }}>
           <OAuthHandshakeRail delaySec={0.5} />
-          <JwtAnatomyCard appearAtSec={0.65} focusRoleAtSec={10.4} />
+          <JwtAnatomyCard appearAtSec={0.6} focusRoleAtSec={11.35} />
         </div>
       </SafeArea>
     </CadGridBackground>
@@ -63,34 +45,18 @@ const Mod11ValidationBlock: React.FC = () => {
   const headIn = springIn({ frame, fps, delaySec: 0.15, preset: "soft" });
 
   return (
-    <CadGridBackground focal={{ x: 42, y: 52 }} haloColor={semantic.allowed} haloIntensity={0.55}>
-      <SafeArea style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            fontFamily: fonts.sans,
-            opacity: headIn,
-            translate: `0px ${lerp(12, 0, headIn)}px`,
-          }}
-        >
-          <div>
-            <div
-              style={{
-                fontSize: fontSize.micro,
-                color: semantic.allowed,
-                fontWeight: fontWeight.bold,
-                letterSpacing: letterSpacing.hud,
-              }}
-            >
-              PILAR 02 · INTEGRIDAD DE PARÁMETROS ANTE ALUCINACIONES
-            </div>
-            <div style={{ fontSize: 42, fontWeight: fontWeight.heavy, color: cad.textPrimary, marginTop: 2 }}>
-              Validación matemática SUNAT Módulo 11 antes de tocar SQL
-            </div>
+    <CadGridBackground focal={{ x: 42, y: 52 }} haloColor={semantic.allowed} haloIntensity={0.5}>
+      <SafeArea style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div style={{ fontFamily: fonts.sans, opacity: headIn, translate: `0px ${lerp(12, 0, headIn)}px` }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ width: 3, height: 18, backgroundColor: laser.main }} />
+            <span style={{ ...tabularNums, fontSize: 18, color: cad.textSecondary }}>
+              app/schemas/ruc.py / validate_sunat_ruc
+            </span>
           </div>
-          <StatusBadge status="422" size="sm" delaySec={9.8} />
+          <div style={{ fontSize: 50, fontWeight: fontWeight.heavy, color: cad.textPrimary, marginTop: 6 }}>
+            El dígito que comprueba el RUC
+          </div>
         </div>
 
         <div style={{ flex: 1, minHeight: 0 }}>
@@ -108,34 +74,18 @@ const ConflictPreventionBlock: React.FC = () => {
   const headIn = springIn({ frame, fps, delaySec: 0.15, preset: "soft" });
 
   return (
-    <CadGridBackground focal={{ x: 50, y: 54 }} haloColor={semantic.warning} haloIntensity={0.55}>
-      <SafeArea style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "flex-end",
-            justifyContent: "space-between",
-            fontFamily: fonts.sans,
-            opacity: headIn,
-            translate: `0px ${lerp(12, 0, headIn)}px`,
-          }}
-        >
-          <div>
-            <div
-              style={{
-                fontSize: fontSize.micro,
-                color: laser.main,
-                fontWeight: fontWeight.bold,
-                letterSpacing: letterSpacing.hud,
-              }}
-            >
-              PILAR 03 · PROTECCIÓN CONTRA SOBRESCRITURA ACCIDENTAL (ADR-003)
-            </div>
-            <div style={{ fontSize: 42, fontWeight: fontWeight.heavy, color: cad.textPrimary, marginTop: 2 }}>
-              Bloqueo CONFLICT_EXISTS, confirmación humana y merge JSONB
-            </div>
+    <CadGridBackground focal={{ x: 50, y: 54 }} haloColor={semantic.warning} haloIntensity={0.5}>
+      <SafeArea style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div style={{ fontFamily: fonts.sans, opacity: headIn, translate: `0px ${lerp(12, 0, headIn)}px` }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ width: 3, height: 18, backgroundColor: laser.main }} />
+            <span style={{ ...tabularNums, fontSize: 18, color: cad.textSecondary }}>
+              RucService.mcp_create_ruc / ADR-003
+            </span>
           </div>
-          <StatusBadge status="CONFLICT_EXISTS" size="sm" delaySec={2.6} />
+          <div style={{ fontSize: 50, fontWeight: fontWeight.heavy, color: cad.textPrimary, marginTop: 6 }}>
+            Antes de modificar, confirma
+          </div>
         </div>
 
         <div style={{ flex: 1, minHeight: 0 }}>
@@ -146,11 +96,6 @@ const ConflictPreventionBlock: React.FC = () => {
   );
 };
 
-/**
- * Escena 3 (`40.0 s` | `2400 f` @60fps):
- * Seguridad Zero Trust — Handshake OAuth 2.1 + DCR + PKCE S256 + JWT HS256,
- * validador SUNAT Módulo 11 y flujo en dos pasos anti-sobrescritura (`ADR-003`).
- */
 export const Scene03ZeroTrustSecurity: React.FC = () => {
   const { fps } = useVideoConfig();
 

@@ -7,7 +7,6 @@ import {
   fontWeight,
   fonts,
   laser,
-  letterSpacing,
   radius,
   semantic,
   shadows,
@@ -18,12 +17,14 @@ import { StatusBadge } from "../primitives/StatusBadge";
 import { clampInterpolate, EASE, lerp, oscillate, springIn } from "../primitives/motion";
 
 export interface ToolCatalogGridProps {
-  /** Segundo local (dentro de su Sequence/escena) en que inicia la aparición escalonada. */
+  /** Inicio de aparición escalonada (s locales del bloque 2.3). */
   readonly startSec?: number;
-  /** Segundos locales en que se enfoca el grupo de lectura (`read_only_hint`). */
+  /** Foco en `get_ruc` y `search_rucs` ("dos de solo lectura"). */
   readonly focusReadOnlyAtSec?: number;
-  /** Segundos locales en que se enfocan escritura controlada y `destructive_hint`. */
-  readonly focusWriteDeleteAtSec?: number;
+  /** Foco en `create_ruc` y `update_ruc` ("dos de escritura"). */
+  readonly focusWriteAtSec?: number;
+  /** Foco en `delete_ruc` ("y una destructiva marcada en rojo"). */
+  readonly focusDeleteAtSec?: number;
   readonly style?: CSSProperties;
 }
 
@@ -39,44 +40,35 @@ const toolAccent = (tool: McpToolFixture): string => {
   return semantic.allowed;
 };
 
-const toolOperationNote = (tool: McpToolFixture): string => {
-  switch (tool.name) {
-    case "get_ruc":
-      return "SELECT puntual · sin efectos secundarios";
-    case "search_rucs":
-      return "Filtro paginado sobre padrón RUC";
-    case "create_ruc":
-      return "Valida SUNAT Mod-11 + regla anti-sobrescritura";
-    case "update_ruc":
-      return "Merge seguro de claves en extra_data JSONB";
-    case "delete_ruc":
-      return "Exige reason >= 5 chars + rastro forense";
-  }
-};
-
 /**
- * Grilla de las 5 herramientas MCP reales (`app/mcp/server.py`) con aparición
- * escalonada `spring()`, badges de anotación (`read_only_hint`, `destructive_hint`)
- * y foco progresivo por categoría para mantener movimiento continuo con propósito.
+ * Grilla minimalista de las 5 herramientas MCP (`app/mcp/server.py`) sincronizada
+ * con las tres menciones de la locución: lectura -> escritura -> destructiva.
  */
 export const ToolCatalogGrid: React.FC<ToolCatalogGridProps> = ({
   startSec = 0.2,
-  focusReadOnlyAtSec = 4.5,
-  focusWriteDeleteAtSec = 9.0,
+  focusReadOnlyAtSec = 3.0,
+  focusWriteAtSec = 6.35,
+  focusDeleteAtSec = 9.6,
   style,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
-  const readFocusIn = clampInterpolate(
+  const readP = clampInterpolate(
     frame,
-    [sec(focusReadOnlyAtSec, fps), sec(focusReadOnlyAtSec + 0.45, fps)],
+    [sec(focusReadOnlyAtSec, fps), sec(focusReadOnlyAtSec + 0.35, fps)],
     [0, 1],
     EASE.out,
   );
-  const writeFocusIn = clampInterpolate(
+  const writeP = clampInterpolate(
     frame,
-    [sec(focusWriteDeleteAtSec, fps), sec(focusWriteDeleteAtSec + 0.45, fps)],
+    [sec(focusWriteAtSec, fps), sec(focusWriteAtSec + 0.35, fps)],
+    [0, 1],
+    EASE.out,
+  );
+  const deleteP = clampInterpolate(
+    frame,
+    [sec(focusDeleteAtSec, fps), sec(focusDeleteAtSec + 0.35, fps)],
     [0, 1],
     EASE.out,
   );
@@ -84,27 +76,27 @@ export const ToolCatalogGrid: React.FC<ToolCatalogGridProps> = ({
   const breathe = 0.5 + 0.5 * oscillate(frame, fps, 2.4);
 
   const renderCard = (tool: McpToolFixture, index: number) => {
-    const delay = startSec + index * 0.22;
+    const delay = startSec + index * 0.18;
     const enter = springIn({ frame, fps, delaySec: delay, preset: "gentle" });
     const accent = toolAccent(tool);
 
-    const isReadGroup = tool.readOnlyHint;
-    const isWriteDeleteGroup = !tool.readOnlyHint;
+    const isRead = tool.readOnlyHint;
+    const isDelete = tool.destructiveHint;
+    const isWrite = !isRead && !isDelete;
 
-    // Foco por fase narrativa: primero todas brillantes, luego lectura, luego escritura/borrado.
-    const spotlight =
-      writeFocusIn > 0.01
-        ? isWriteDeleteGroup
-          ? 1
-          : lerp(1, 0.55, writeFocusIn)
-        : readFocusIn > 0.01
-          ? isReadGroup
-            ? 1
-            : lerp(1, 0.55, readFocusIn)
-          : 1;
+    let highlightedNow = false;
+    let spotlight = 1;
 
-    const highlightedNow =
-      (readFocusIn > 0.2 && writeFocusIn < 0.2 && isReadGroup) || (writeFocusIn > 0.2 && isWriteDeleteGroup);
+    if (deleteP > 0.05) {
+      highlightedNow = isDelete;
+      spotlight = isDelete ? 1 : lerp(1, 0.45, deleteP);
+    } else if (writeP > 0.05) {
+      highlightedNow = isWrite;
+      spotlight = isWrite ? 1 : lerp(1, 0.48, writeP);
+    } else if (readP > 0.05) {
+      highlightedNow = isRead;
+      spotlight = isRead ? 1 : lerp(1, 0.48, readP);
+    }
 
     return (
       <div
@@ -115,7 +107,7 @@ export const ToolCatalogGrid: React.FC<ToolCatalogGridProps> = ({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "24px 26px",
+          padding: "28px 30px",
           backgroundColor: cad.surface,
           borderRadius: radius.lg,
           border: `1.5px solid ${highlightedNow ? accent : cad.border}`,
@@ -123,13 +115,12 @@ export const ToolCatalogGrid: React.FC<ToolCatalogGridProps> = ({
             ? `${shadows.elevation2}, 0 0 ${Math.round(20 + 12 * breathe)}px ${withAlpha(accent, 0.3)}`
             : shadows.elevation1,
           opacity: Math.min(1, enter * 1.35) * spotlight,
-          translate: `0px ${lerp(30, 0, enter)}px`,
-          scale: lerp(0.96, highlightedNow ? 1.012 : 1, enter),
+          translate: `0px ${lerp(26, 0, enter)}px`,
+          scale: lerp(0.97, highlightedNow ? 1.015 : 1, enter),
           fontFamily: fonts.sans,
           overflow: "hidden",
         }}
       >
-        {/* Franja superior de color semántico */}
         <div
           style={{
             position: "absolute",
@@ -141,12 +132,12 @@ export const ToolCatalogGrid: React.FC<ToolCatalogGridProps> = ({
           }}
         />
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
             <span
               style={{
                 ...tabularNums,
-                fontSize: 30,
+                fontSize: 34,
                 fontWeight: fontWeight.bold,
                 color: cad.textPrimary,
               }}
@@ -155,86 +146,45 @@ export const ToolCatalogGrid: React.FC<ToolCatalogGridProps> = ({
             </span>
 
             {tool.readOnlyHint ? (
-              <StatusBadge status="read_only_hint" size="sm" delaySec={delay + 0.15} pulse={highlightedNow} />
+              <StatusBadge status="read_only_hint" size="sm" delaySec={delay + 0.12} pulse={highlightedNow} />
             ) : tool.destructiveHint ? (
-              <StatusBadge status="destructive_hint" size="sm" delaySec={delay + 0.15} pulse={highlightedNow} />
-            ) : (
+              <StatusBadge status="destructive_hint" size="sm" delaySec={delay + 0.12} pulse={highlightedNow} />
+            ) : null}
+          </div>
+
+          <div style={{ fontSize: 24, fontWeight: fontWeight.regular, color: cad.textSecondary }}>
+            {tool.description}
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: 8, paddingTop: 14, borderTop: `1px solid ${cad.border}` }}>
+          {ROLES.filter((r) => tool.allowedRoles.includes(r)).map((role) => {
+            const c = ROLE_PILL_COLOR[role];
+            return (
               <span
+                key={role}
                 style={{
                   ...tabularNums,
                   fontSize: 15,
-                  fontWeight: fontWeight.semibold,
+                  fontWeight: fontWeight.bold,
                   padding: "4px 10px",
-                  borderRadius: 6,
-                  border: `1px solid ${withAlpha(semantic.allowed, 0.65)}`,
-                  backgroundColor: withAlpha(semantic.allowed, 0.1),
-                  color: semantic.allowed,
+                  borderRadius: 5,
+                  border: `1px solid ${withAlpha(c, 0.65)}`,
+                  backgroundColor: withAlpha(c, 0.12),
+                  color: c,
                 }}
               >
-                escritura controlada
+                {role}
               </span>
-            )}
-          </div>
-
-          <div style={{ fontSize: 23, fontWeight: fontWeight.medium, color: cad.textPrimary, lineHeight: 1.3 }}>
-            {tool.description}
-          </div>
-
-          <div style={{ ...tabularNums, fontSize: 17, color: cad.textSecondary }}>{toolOperationNote(tool)}</div>
-        </div>
-
-        {/* Matriz compacta de roles autorizados */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            paddingTop: 16,
-            marginTop: 16,
-            borderTop: `1px solid ${cad.border}`,
-          }}
-        >
-          <span
-            style={{
-              ...tabularNums,
-              fontSize: 14,
-              letterSpacing: letterSpacing.wide,
-              color: cad.textSecondary,
-              fontWeight: fontWeight.semibold,
-            }}
-          >
-            ROLES AUTORIZADOS
-          </span>
-          <div style={{ display: "flex", gap: 8 }}>
-            {ROLES.map((role) => {
-              const allowed = tool.allowedRoles.includes(role);
-              const c = ROLE_PILL_COLOR[role];
-              return (
-                <span
-                  key={role}
-                  style={{
-                    ...tabularNums,
-                    fontSize: 14,
-                    fontWeight: allowed ? fontWeight.bold : fontWeight.regular,
-                    padding: "3px 9px",
-                    borderRadius: 5,
-                    border: `1px solid ${allowed ? withAlpha(c, 0.7) : withAlpha(cad.border, 0.6)}`,
-                    backgroundColor: allowed ? withAlpha(c, 0.12) : "transparent",
-                    color: allowed ? c : withAlpha(cad.textSecondary, 0.38),
-                  }}
-                >
-                  {role}
-                </span>
-              );
-            })}
-          </div>
+            );
+          })}
         </div>
       </div>
     );
   };
 
-  const topRow = MCP_TOOLS.slice(0, 3);
-  const bottomRow = MCP_TOOLS.slice(3, 5);
+  const topRow = MCP_TOOLS.slice(0, 2);
+  const bottomRow = MCP_TOOLS.slice(2, 5);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24, width: "100%", height: "100%", ...style }}>
@@ -242,7 +192,7 @@ export const ToolCatalogGrid: React.FC<ToolCatalogGridProps> = ({
         {topRow.map((t, idx) => renderCard(t, idx))}
       </div>
       <div style={{ display: "flex", gap: 24, flex: 1, minHeight: 0 }}>
-        {bottomRow.map((t, idx) => renderCard(t, idx + 3))}
+        {bottomRow.map((t, idx) => renderCard(t, idx + 2))}
       </div>
     </div>
   );

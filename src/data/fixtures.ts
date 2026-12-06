@@ -31,35 +31,35 @@ export const ROLES: readonly RoleName[] = ["viewer", "operator", "admin"];
 export const MCP_TOOLS: readonly McpToolFixture[] = [
   {
     name: "get_ruc",
-    description: "Consulta un RUC por número",
+    description: "Consultar un RUC",
     readOnlyHint: true,
     destructiveHint: false,
     allowedRoles: ["viewer", "operator", "admin"],
   },
   {
     name: "search_rucs",
-    description: "Busca RUCs con filtros",
+    description: "Buscar contribuyentes",
     readOnlyHint: true,
     destructiveHint: false,
     allowedRoles: ["viewer", "operator", "admin"],
   },
   {
     name: "create_ruc",
-    description: "Registra un RUC nuevo (anti-sobrescritura)",
+    description: "Registrar un RUC nuevo",
     readOnlyHint: false,
     destructiveHint: false,
     allowedRoles: ["operator", "admin"],
   },
   {
     name: "update_ruc",
-    description: "Actualiza y fusiona extra_data JSONB",
+    description: "Actualizar extra_data JSONB",
     readOnlyHint: false,
     destructiveHint: false,
     allowedRoles: ["operator", "admin"],
   },
   {
     name: "delete_ruc",
-    description: "Elimina un RUC con reason obligatorio",
+    description: "Eliminar con motivo obligatorio",
     readOnlyHint: false,
     destructiveHint: true,
     allowedRoles: ["admin"],
@@ -458,7 +458,7 @@ export const AUDIT_LOG_EVENTS: readonly AuditLogEventFixture[] = [
     tool: "search_rucs",
     ruc: SEED_RUC.ruc,
     decision: "ALLOWED",
-    detail: "Consulta inicial del padrón",
+    detail: "Lectura inicial",
     sceneBlock: "4.1",
     appearAtLocalSec: 0,
   },
@@ -470,9 +470,9 @@ export const AUDIT_LOG_EVENTS: readonly AuditLogEventFixture[] = [
     tool: "get_ruc",
     ruc: SEED_RUC.ruc,
     decision: "ALLOWED",
-    detail: "Consulta de solo lectura",
+    detail: "Consulta autorizada",
     sceneBlock: "4.2",
-    appearAtLocalSec: 8.5,
+    appearAtLocalSec: 9.7,
   },
   {
     id: 3,
@@ -483,9 +483,9 @@ export const AUDIT_LOG_EVENTS: readonly AuditLogEventFixture[] = [
     ruc: OPERATOR_NEW_RUC.ruc,
     decision: "DENIED",
     errorCode: "FORBIDDEN",
-    detail: "Rol viewer sin permiso para create_ruc",
+    detail: "FORBIDDEN · solo lectura",
     sceneBlock: "4.2",
-    appearAtLocalSec: 13.0,
+    appearAtLocalSec: 13.4,
   },
   {
     id: 4,
@@ -495,9 +495,9 @@ export const AUDIT_LOG_EVENTS: readonly AuditLogEventFixture[] = [
     tool: "create_ruc",
     ruc: OPERATOR_NEW_RUC.ruc,
     decision: "ALLOWED",
-    detail: "Alta validada (Mod-11) · extra_data JSONB",
+    detail: "Alta + extra_data JSONB",
     sceneBlock: "4.3",
-    appearAtLocalSec: 23.0,
+    appearAtLocalSec: 20.8,
   },
   {
     id: 5,
@@ -508,9 +508,9 @@ export const AUDIT_LOG_EVENTS: readonly AuditLogEventFixture[] = [
     ruc: OPERATOR_NEW_RUC.ruc,
     decision: "DENIED",
     errorCode: "FORBIDDEN",
-    detail: "Rol operator sin permiso para delete_ruc",
+    detail: "FORBIDDEN · requiere admin",
     sceneBlock: "4.3",
-    appearAtLocalSec: 27.5,
+    appearAtLocalSec: 26.2,
   },
   {
     id: 6,
@@ -522,7 +522,7 @@ export const AUDIT_LOG_EVENTS: readonly AuditLogEventFixture[] = [
     decision: "ALLOWED",
     detail: `reason: "${DELETE_REASON}"`,
     sceneBlock: "4.4",
-    appearAtLocalSec: 38.0,
+    appearAtLocalSec: 36.2,
   },
 ];
 
@@ -557,19 +557,15 @@ export const MAIN_PY_SNIPPET: CodeSnippetFixture = {
   language: "python",
   lines: [
     "from fastapi import FastAPI",
-    "from app.api import dashboard_routes, health_routes, oauth_routes",
+    "from app.api import dashboard_routes, oauth_routes",
     "from app.mcp.server import mcp_server",
     "",
-    'app = FastAPI(title="ruc-mcp-demo", lifespan=lifespan)',
-    "",
-    "app.include_router(health_routes.router)     # GET /health",
+    'app = FastAPI(title="ruc-mcp-demo")',
     "app.include_router(oauth_routes.router)      # /.well-known/* · /oauth/*",
-    "app.include_router(dashboard_routes.router)  # GET /  ·  /api/v1/*",
-    "",
-    "# Capa MCP: Streamable HTTP sin estado sobre el mismo RucService",
+    "app.include_router(dashboard_routes.router)  # GET / · /api/v1/*",
     'app.mount("/mcp", mcp_server.streamable_http_app())  # stateless_http=True',
   ],
-  highlightSteps: [[0, 4], [6, 7, 8], [10, 11]],
+  highlightSteps: [[0, 4], [5, 6], [2, 7]],
 };
 
 /** Equivalente en .NET / C# con el SDK oficial (Escena 5). */
@@ -578,18 +574,17 @@ export const DOTNET_SNIPPET: CodeSnippetFixture = {
   language: "csharp",
   lines: [
     "var builder = WebApplication.CreateBuilder(args);",
-    "",
     "builder.Services",
     "    .AddMcpServer()",
     "    .WithHttpTransport()",
-    "    .WithToolsFromAssembly(); // tools llaman a tus servicios actuales",
+    "    .WithToolsFromAssembly();",
     "",
     "var app = builder.Build();",
-    "app.MapControllers();   // tus endpoints existentes",
-    'app.MapMcp("/mcp");     // nueva capa MCP',
+    "app.MapControllers();",
+    'app.MapMcp("/mcp");',
     "app.Run();",
   ],
-  highlightSteps: [[2, 3, 4, 5], [8, 9]],
+  highlightSteps: [[1, 2, 3, 4], [7, 8]],
 };
 
 // ---------------------------------------------------------------------------
@@ -649,19 +644,18 @@ export const SINGLE_AGENT_PROMPT_INTRO =
 export const SINGLE_AGENT_PROMPT_STEPS: readonly AgentPromptStepFixture[] = [
   {
     step: 1,
-    title: "Audita stack y endpoints",
-    promptLine: "1. Audita versiones, framework y endpoints actuales. No modifiques nada todavía.",
+    title: "Auditar endpoints actuales",
+    promptLine: "1. Audita versiones y endpoints actuales de mi proyecto.",
   },
   {
     step: 2,
-    title: "Instala el SDK MCP oficial",
-    promptLine: "2. Instala el SDK MCP oficial de mi lenguaje (en .NET: ModelContextProtocol.AspNetCore).",
+    title: "Instalar SDK oficial",
+    promptLine: "2. Instala el SDK oficial de MCP para mi lenguaje.",
   },
   {
     step: 3,
-    title: "Crea la capa /mcp segura",
-    promptLine:
-      "3. Crea un adaptador /mcp sobre mis servicios existentes con OAuth 2.1 + PKCE, validación DTO, RBAC y audit_logs.",
+    title: "Envolver servicios en /mcp",
+    promptLine: "3. Expón mis servicios en /mcp con OAuth 2.1, DTOs y audit_logs.",
   },
 ];
 

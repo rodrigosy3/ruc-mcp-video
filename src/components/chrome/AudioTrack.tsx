@@ -1,6 +1,7 @@
 import { Audio } from "@remotion/media";
-import { getStaticFiles, interpolate, staticFile, useVideoConfig } from "remotion";
+import { getStaticFiles, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { sec } from "../../config/timeline";
+import { RESOLVED_VOICEOVER_SEGMENTS, type ResolvedVoiceoverSegment } from "../../data/subtitles";
 
 export interface AudioTrackProps {
   /**
@@ -14,34 +15,70 @@ export interface AudioTrackProps {
   readonly fadeOutSec?: number;
 }
 
-/** Normaliza `"/public/audio/x.mp3"`, `"public/audio/x.mp3"` o `"/audio/x.mp3"` a `"audio/x.mp3"`. */
-const normalizeSrc = (src: string): string => src.replace(/\\/g, "/").replace(/^\/+/, "").replace(/^public\//, "");
+const normalizeSrc = (src: string): string =>
+  src.replace(/\\/g, "/").replace(/^\/+/, "").replace(/^public\//, "");
 
-/**
- * Pista de locución/TTS opcional, desacoplada del resto del video.
- * Si `audioSrc` es `undefined` o el archivo no existe en `public/`, retorna `null`
- * sin romper el render ni emitir advertencias.
- */
-export const AudioTrack: React.FC<AudioTrackProps> = ({ audioSrc, volume = 1, fadeInSec = 0.3, fadeOutSec = 1.0 }) => {
+const SyncedAudioSegment: React.FC<{
+  readonly src: string;
+  readonly seg: ResolvedVoiceoverSegment;
+  readonly baseVolume: number;
+}> = ({ src, seg, baseVolume }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const fromFrame = sec(seg.videoStartSec, fps);
+  const trimBeforeFrame = sec(seg.sourceStartSec, fps);
+  const sourceDurationFrames = Math.max(1, sec(seg.sourceEndSec - seg.sourceStartSec, fps));
+  const playedParentFrames = Math.max(4, Math.round(sourceDurationFrames / seg.playbackRate));
+  const endFrame = fromFrame + playedParentFrames;
+  const edgeFade = Math.max(2, Math.round(0.04 * fps));
+
+  const segVolume =
+    baseVolume *
+    Math.min(
+      interpolate(frame, [fromFrame, fromFrame + edgeFade], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      }),
+      interpolate(frame, [endFrame - edgeFade, endFrame], [1, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      }),
+    );
+
+  return (
+    <Audio
+      name={`Locución ${seg.blockId}`}
+      src={src}
+      from={fromFrame}
+      trimBefore={trimBeforeFrame}
+      durationInFrames={sourceDurationFrames}
+      playbackRate={seg.playbackRate}
+      volume={segVolume}
+    />
+  );
+};
+
+const ContinuousAudio: React.FC<{
+  readonly src: string;
+  readonly baseVolume: number;
+  readonly fadeInSec: number;
+  readonly fadeOutSec: number;
+}> = ({ src, baseVolume, fadeInSec, fadeOutSec }) => {
+  const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
-  if (!audioSrc) return null;
-
-  const normalized = normalizeSrc(audioSrc);
-  const exists = getStaticFiles().some((file) => file.name === normalized);
-  if (!exists) return null;
-
   const fadeIn = Math.max(1, sec(fadeInSec, fps));
   const fadeOut = Math.max(1, sec(fadeOutSec, fps));
 
   return (
     <Audio
       name="Locución"
-      src={staticFile(normalized)}
-      volume={(f) =>
-        volume *
+      src={src}
+      volume={
+        baseVolume *
         Math.min(
-          interpolate(f, [0, fadeIn], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-          interpolate(f, [durationInFrames - fadeOut, durationInFrames - 1], [1, 0], {
+          interpolate(frame, [0, fadeIn], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+          interpolate(frame, [durationInFrames - fadeOut, durationInFrames - 1], [1, 0], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",
           }),
@@ -49,4 +86,38 @@ export const AudioTrack: React.FC<AudioTrackProps> = ({ audioSrc, volume = 1, fa
       }
     />
   );
+};
+
+/**
+ * Pista de locución opcional.
+ * - Si `audioSrc` apunta a `audio/locucion.mp3`, ancla cada uno de los 18 bloques medidos
+ *   en `RESOLVED_VOICEOVER_SEGMENTS` a su instante exacto del timeline.
+ * - Si apunta a otra pista personalizada, la reproduce de forma continua.
+ * - Si es `undefined` o el archivo no existe en `public/`, retorna `null` sin errores.
+ */
+export const AudioTrack: React.FC<AudioTrackProps> = ({
+  audioSrc,
+  volume = 1,
+  fadeInSec = 0.2,
+  fadeOutSec = 0.8,
+}) => {
+  if (!audioSrc) return null;
+
+  const normalized = normalizeSrc(audioSrc);
+  const exists = getStaticFiles().some((file) => file.name === normalized);
+  if (!exists) return null;
+
+  const resolvedSrc = staticFile(normalized);
+
+  if (normalized === "audio/locucion.mp3") {
+    return (
+      <>
+        {RESOLVED_VOICEOVER_SEGMENTS.map((seg) => (
+          <SyncedAudioSegment key={seg.blockId} src={resolvedSrc} seg={seg} baseVolume={volume} />
+        ))}
+      </>
+    );
+  }
+
+  return <ContinuousAudio src={resolvedSrc} baseVolume={volume} fadeInSec={fadeInSec} fadeOutSec={fadeOutSec} />;
 };

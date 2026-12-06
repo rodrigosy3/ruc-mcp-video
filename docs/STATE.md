@@ -122,3 +122,16 @@
 - `npx remotion compositions` → lista `RucMcpFullVideo` (`60 fps`, `1920x1080`, `10800` frames = `180.00 sec`) y las 5 escenas aisladas (`1920`, `2040`, `2400`, `2640`, `1920` frames).
 - Auditoría de determinismo en `src/**` → 0 usos de `Math.random`, `Date.now`, `new Date()`, `setTimeout`, `setInterval`, `@keyframes` o `transition:` CSS.
 - Muestreo visual con `npx remotion still` sobre `RucMcpFullVideo` en frames `600`, `7200`, `7740`, `8700`, `9100`, `9900`, `10320` y `10650` inspeccionado sin recortes ni solapamientos.
+
+---
+
+## 8. Refinamiento Post-Handoff 04 — Sincronización `locucion.mp3` y Reducción de Verbosidad (`frontend-ui`, 2026-12-06)
+
+### Diagnóstico y solución de sincronía de audio
+- `public/audio/locucion.mp3` (`181.16 s`) presentaba desfase acumulado entre bloques (hasta `+2.7 s` en Escena 1 y `-2.5 s` en Escena 4/5) y recorte en el segundo `180.0`.
+- Se midieron con `ffmpeg silencedetect` los **18 segmentos hablados** de `locucion.mp3` y se anclaron individualmente en `AudioTrack.tsx` (`RESOLVED_VOICEOVER_SEGMENTS` en `src/data/subtitles.ts`), conservando `1.00x` siempre que el clip cabe en su ventana y aplicando ajuste suave (`1.02x – 1.16x`) únicamente donde excedía el margen antes de transición, sin tocar `public/audio/locucion.mp3` ni alterar `TOTAL_DURATION_FRAMES = 10800`.
+- `src/data/subtitles.ts` (45 cues, 0 solapamientos) fue alineado palabra por palabra con `docs/voiceover-elevenlabs.md` y cada aparición visual interna en las Escenas 1–5 se bloqueó a las marcas exactas de voz.
+
+### Reducción de verbosidad visual (inspirada en referencia de simplicidad)
+- Eliminados subtítulos redundantes, párrafos largos en tarjetas, cabeceras sobrecargadas y cadenas base64 innecesarias en `Scene01`–`Scene05`, `ToolCatalogGrid`, `OAuthHandshakeRail`, `JwtAnatomyCard`, `Mod11Calculator`, `ConflictFlowCard`, `AuditLogTable`, `RucTableMock`, `SingleAgentPromptSplit` y `AgnosticFolderTree`, conservando íntegros los diagramas de flujo, `LaserPath`, `DataPacket` y hechos técnicos de `docs/video-brief.md`.
+- Revalidado con `npx tsc --noEmit` (0 errores) y 10 capturas `still` sobre `RucMcpFullVideo`.

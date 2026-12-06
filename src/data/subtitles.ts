@@ -1,19 +1,85 @@
 /**
- * Guion de subtítulos en español latinoamericano (segunda persona, dirigido al docente).
+ * Mapa de sincronización milimétrica con `public/audio/locucion.mp3` y subtítulos
+ * fieles palabra por palabra a `docs/voiceover-elevenlabs.md`.
  *
- * Tiempos definidos en segundos LOCALES de cada escena y alineados a los sub-bloques de
- * `docs/technical-script.md`. Los tiempos globales se derivan de `timeline.ts`, por lo que
- * la cobertura resultante va de `0.0 s` a `179.0 s` del video completo.
- * Regla: máximo 2 líneas por bloque.
+ * Cada bloque del audio continuo de ElevenLabs (`181.16 s`) se ancla al inicio exacto
+ * de su bloque visual dentro de `RucMcpFullVideo` (`180.00 s` / `10,800` frames),
+ * eliminando el desfase acumulado entre escenas y evitando recortar el cierre.
  */
 import { sec, toGlobalSec, VIDEO_FPS, type SceneKey } from "../config/timeline";
+
+export interface VoiceoverSegment {
+  readonly blockId: string;
+  readonly sceneKey: SceneKey;
+  /** Inicio del bloque hablado dentro de `public/audio/locucion.mp3` (s). */
+  readonly sourceStartSec: number;
+  /** Fin del bloque hablado dentro de `public/audio/locucion.mp3` (s). */
+  readonly sourceEndSec: number;
+  /** Segundo global del video en que arranca este bloque de locución. */
+  readonly videoStartSec: number;
+  /** Segundo global límite antes del corte siguiente. */
+  readonly videoMaxEndSec: number;
+}
+
+/**
+ * 18 bloques medidos con `ffmpeg silencedetect` sobre `public/audio/locucion.mp3`.
+ * Si el segmento cabe de forma natural (`sourceDur <= windowDur`), se reproduce a `1.00x`.
+ */
+export const VOICEOVER_SEGMENTS: readonly VoiceoverSegment[] = [
+  // Escena 01 (global 0.0 – 31.5 s)
+  { blockId: "1.1", sceneKey: "scene01", sourceStartSec: 0.0, sourceEndSec: 4.65, videoStartSec: 0.15, videoMaxEndSec: 4.85 },
+  { blockId: "1.2", sceneKey: "scene01", sourceStartSec: 4.98, sourceEndSec: 16.35, videoStartSec: 5.08, videoMaxEndSec: 15.88 },
+  { blockId: "1.3", sceneKey: "scene01", sourceStartSec: 16.68, sourceEndSec: 25.96, videoStartSec: 16.08, videoMaxEndSec: 24.38 },
+  { blockId: "1.4", sceneKey: "scene01", sourceStartSec: 26.28, sourceEndSec: 34.23, videoStartSec: 24.55, videoMaxEndSec: 31.45 },
+
+  // Escena 02 (global 31.5 – 65.0 s; local 0 = 31.5 s)
+  { blockId: "2.1", sceneKey: "scene02", sourceStartSec: 34.58, sourceEndSec: 42.22, videoStartSec: 32.05, videoMaxEndSec: 40.35 },
+  { blockId: "2.2", sceneKey: "scene02", sourceStartSec: 42.54, sourceEndSec: 51.92, videoStartSec: 40.65, videoMaxEndSec: 50.35 },
+  { blockId: "2.3", sceneKey: "scene02", sourceStartSec: 52.25, sourceEndSec: 64.72, videoStartSec: 50.65, videoMaxEndSec: 64.55 },
+
+  // Escena 03 (global 65.0 – 104.5 s; local 0 = 65.0 s)
+  { blockId: "3.1", sceneKey: "scene03", sourceStartSec: 65.18, sourceEndSec: 80.52, videoStartSec: 65.45, videoMaxEndSec: 78.88 },
+  { blockId: "3.2", sceneKey: "scene03", sourceStartSec: 80.82, sourceEndSec: 94.56, videoStartSec: 79.12, videoMaxEndSec: 91.88 },
+  { blockId: "3.3", sceneKey: "scene03", sourceStartSec: 94.88, sourceEndSec: 106.25, videoStartSec: 92.12, videoMaxEndSec: 104.25 },
+
+  // Escena 04 (global 104.5 – 148.0 s; local 0 = 104.5 s)
+  { blockId: "4.1", sceneKey: "scene04", sourceStartSec: 106.56, sourceEndSec: 111.39, videoStartSec: 104.95, videoMaxEndSec: 109.18 },
+  { blockId: "4.2", sceneKey: "scene04", sourceStartSec: 111.73, sourceEndSec: 123.26, videoStartSec: 109.40, videoMaxEndSec: 120.75 },
+  { blockId: "4.3", sceneKey: "scene04", sourceStartSec: 123.59, sourceEndSec: 135.43, videoStartSec: 121.05, videoMaxEndSec: 134.35 },
+  { blockId: "4.4", sceneKey: "scene04", sourceStartSec: 135.72, sourceEndSec: 145.33, videoStartSec: 134.90, videoMaxEndSec: 147.20 },
+
+  // Escena 05 (global 148.0 – 180.0 s; local 0 = 148.0 s)
+  { blockId: "5.1", sceneKey: "scene05", sourceStartSec: 145.65, sourceEndSec: 155.08, videoStartSec: 148.42, videoMaxEndSec: 156.86 },
+  { blockId: "5.2", sceneKey: "scene05", sourceStartSec: 155.40, sourceEndSec: 165.70, videoStartSec: 157.12, videoMaxEndSec: 166.92 },
+  { blockId: "5.3", sceneKey: "scene05", sourceStartSec: 165.97, sourceEndSec: 174.82, videoStartSec: 167.15, videoMaxEndSec: 174.72 },
+  { blockId: "5.4", sceneKey: "scene05", sourceStartSec: 175.21, sourceEndSec: 180.96, videoStartSec: 174.88, videoMaxEndSec: 179.82 },
+];
+
+export interface ResolvedVoiceoverSegment extends VoiceoverSegment {
+  readonly playbackRate: number;
+  readonly videoEndSec: number;
+}
+
+export const resolveVoiceoverSegment = (seg: VoiceoverSegment): ResolvedVoiceoverSegment => {
+  const sourceDur = seg.sourceEndSec - seg.sourceStartSec;
+  const maxWin = seg.videoMaxEndSec - seg.videoStartSec;
+  const playbackRate = sourceDur > maxWin ? sourceDur / maxWin : 1;
+  const videoEndSec = seg.videoStartSec + sourceDur / playbackRate;
+  return { ...seg, playbackRate, videoEndSec };
+};
+
+export const RESOLVED_VOICEOVER_SEGMENTS: readonly ResolvedVoiceoverSegment[] =
+  VOICEOVER_SEGMENTS.map(resolveVoiceoverSegment);
+
+// ---------------------------------------------------------------------------
+// Subtítulos sincronizados palabra por palabra con la locución
+// ---------------------------------------------------------------------------
 
 export type SubtitleLines = readonly [string] | readonly [string, string];
 
 export interface SubtitleCue {
   readonly id: string;
   readonly sceneKey: SceneKey;
-  /** Sub-bloque del guion técnico (ej. `"3.2"`). */
   readonly blockId: string;
   readonly localStartSec: number;
   readonly localEndSec: number;
@@ -21,403 +87,384 @@ export interface SubtitleCue {
 }
 
 export const SUBTITLE_CUES: readonly SubtitleCue[] = [
-  // ── Escena 1 · QUÉ ES MCP ────────────────────────────────────────────────
+  // ── Escena 1 · QUÉ ES MCP (local 0 = global 0.0 s) ───────────────────────
   {
     id: "s01-01",
     sceneKey: "scene01",
     blockId: "1.1",
-    localStartSec: 0.0,
-    localEndSec: 5.0,
-    lines: ["¿Cómo conectar ChatGPT a tus endpoints", "sin exponer tu base de datos?"],
+    localStartSec: 0.15,
+    localEndSec: 2.55,
+    lines: ["¿Cómo conectar ChatGPT a tus endpoints", "en producción"],
   },
   {
     id: "s01-02",
     sceneKey: "scene01",
-    blockId: "1.2",
-    localStartSec: 5.0,
-    localEndSec: 9.0,
-    lines: ["Hoy registrar un RUC es manual: lo buscas,", "copias cada campo y lo tipeas en tu sistema."],
+    blockId: "1.1",
+    localStartSec: 2.55,
+    localEndSec: 4.85,
+    lines: ["sin exponer tu base de datos?"],
   },
   {
     id: "s01-03",
     sceneKey: "scene01",
     blockId: "1.2",
-    localStartSec: 9.0,
-    localEndSec: 12.5,
-    lines: ["Con MCP se lo pides a ChatGPT en lenguaje natural", "y él invoca una herramienta de tu servidor."],
+    localStartSec: 5.08,
+    localEndSec: 7.75,
+    lines: ["Hoy, registrar un RUC", "implica buscarlo en la web,"],
   },
   {
     id: "s01-04",
     sceneKey: "scene01",
     blockId: "1.2",
-    localStartSec: 12.5,
-    localEndSec: 16.0,
-    lines: ["Tu backend valida y guarda como siempre:", "la IA ya no copia, solo solicita."],
+    localStartSec: 7.75,
+    localEndSec: 10.65,
+    lines: ["copiar cada campo", "y tipearlo a mano en tu sistema."],
   },
   {
     id: "s01-05",
     sceneKey: "scene01",
-    blockId: "1.3",
-    localStartSec: 16.0,
-    localEndSec: 20.5,
-    lines: ["ChatGPT, en web o móvil, envía mensajes JSON-RPC", "por POST /mcp usando Streamable HTTP."],
+    blockId: "1.2",
+    localStartSec: 10.90,
+    localEndSec: 13.45,
+    lines: ["Con MCP, un lenguaje natural en el chat"],
   },
   {
     id: "s01-06",
     sceneKey: "scene01",
-    blockId: "1.3",
-    localStartSec: 20.5,
-    localEndSec: 25.0,
-    lines: ["La capa MCP los traduce en llamadas a tu backend,", "que sigue hablando con PostgreSQL."],
+    blockId: "1.2",
+    localStartSec: 13.45,
+    localEndSec: 15.90,
+    lines: ["ejecuta tus propios endpoints de forma segura."],
   },
   {
     id: "s01-07",
     sceneKey: "scene01",
-    blockId: "1.4",
-    localStartSec: 25.0,
-    localEndSec: 28.0,
-    lines: ["MCP no reemplaza tu sistema", "ni le da acceso SQL a la IA."],
+    blockId: "1.3",
+    localStartSec: 16.08,
+    localEndSec: 21.60,
+    lines: ["El cliente envía peticiones JSON-RPC sobre HTTP", "hacia una capa MCP intermedia,"],
   },
   {
     id: "s01-08",
     sceneKey: "scene01",
+    blockId: "1.3",
+    localStartSec: 21.60,
+    localEndSec: 24.38,
+    lines: ["que valida todo antes de tocar", "tu backend y PostgreSQL."],
+  },
+  {
+    id: "s01-09",
+    sceneKey: "scene01",
     blockId: "1.4",
-    localStartSec: 28.0,
-    localEndSec: 31.0,
-    lines: ["Expone herramientas tipadas sobre", "la lógica de negocio que ya tienes."],
+    localStartSec: 24.55,
+    localEndSec: 28.20,
+    lines: ["MCP no reemplaza tu sistema", "ni da acceso SQL a la IA:"],
+  },
+  {
+    id: "s01-10",
+    sceneKey: "scene01",
+    blockId: "1.4",
+    localStartSec: 28.20,
+    localEndSec: 31.45,
+    lines: ["solo expone herramientas tipadas", "sobre la lógica que ya tienes."],
   },
 
-  // ── Escena 2 · CAPA SOBRE APP EXISTENTE ──────────────────────────────────
+  // ── Escena 2 · CAPA SOBRE APP EXISTENTE (local 0 = global 31.5 s) ────────
   {
     id: "s02-01",
     sceneKey: "scene02",
     blockId: "2.1",
-    localStartSec: 0.0,
-    localEndSec: 4.5,
-    lines: ["Partimos de una aplicación real que ya registra", "y consulta RUCs de forma manual."],
+    localStartSec: 0.55,
+    localEndSec: 3.55,
+    lines: ["Partimos de una aplicación real", "que ya opera por sí sola,"],
   },
   {
     id: "s02-02",
     sceneKey: "scene02",
     blockId: "2.1",
-    localStartSec: 4.5,
-    localEndSec: 9.0,
-    lines: ["Su dashboard en GET / y su API /api/v1/rucs", "funcionan solos, sin ninguna IA de por medio."],
+    localStartSec: 3.55,
+    localEndSec: 8.25,
+    lines: ["con su tablero web y sus rutas para consultar", "y registrar contribuyentes manualmente."],
   },
   {
     id: "s02-03",
     sceneKey: "scene02",
     blockId: "2.2",
-    localStartSec: 9.0,
-    localEndSec: 14.0,
-    lines: ["En app/main.py se monta /mcp con stateless_http=True,", "junto a / y /api/v1/* en el mismo servidor."],
+    localStartSec: 9.15,
+    localEndSec: 13.95,
+    lines: ["En lugar de duplicar código, montamos", "el servidor MCP dentro del mismo proceso,"],
   },
   {
     id: "s02-04",
     sceneKey: "scene02",
     blockId: "2.2",
-    localStartSec: 14.0,
-    localEndSec: 19.0,
-    lines: ["La capa app/mcp/ reutiliza el mismo RucService:", "no se duplica ni una regla de negocio."],
+    localStartSec: 13.95,
+    localEndSec: 18.55,
+    lines: ["reutilizando exactamente los mismos servicios", "de negocio que ya usa tu aplicación."],
   },
   {
     id: "s02-05",
     sceneKey: "scene02",
     blockId: "2.3",
-    localStartSec: 19.0,
-    localEndSec: 23.5,
-    lines: ["Esa capa expone solo cinco herramientas controladas,", "cada una con anotaciones explícitas."],
+    localStartSec: 19.15,
+    localEndSec: 22.00,
+    lines: ["Desde ahí publicamos", "cinco herramientas controladas:"],
   },
   {
     id: "s02-06",
     sceneKey: "scene02",
     blockId: "2.3",
-    localStartSec: 23.5,
-    localEndSec: 28.0,
-    lines: ["get_ruc y search_rucs llevan read_only_hint:", "solo consultan, nunca modifican datos."],
+    localStartSec: 22.00,
+    localEndSec: 25.35,
+    lines: ["dos de solo lectura: get_ruc y search_rucs;"],
   },
   {
     id: "s02-07",
     sceneKey: "scene02",
     blockId: "2.3",
-    localStartSec: 28.0,
-    localEndSec: 33.0,
-    lines: ["create_ruc y update_ruc escriben con reglas;", "delete_ruc se marca con destructive_hint."],
+    localStartSec: 25.35,
+    localEndSec: 28.60,
+    lines: ["dos de escritura: create_ruc y update_ruc;"],
+  },
+  {
+    id: "s02-08",
+    sceneKey: "scene02",
+    blockId: "2.3",
+    localStartSec: 28.60,
+    localEndSec: 31.75,
+    lines: ["y una destructiva marcada en rojo: delete_ruc."],
   },
 
-  // ── Escena 3 · OAUTH 2.1 Y VALIDACIÓN ────────────────────────────────────
+  // ── Escena 3 · OAUTH 2.1 Y VALIDACIÓN (local 0 = global 65.0 s) ──────────
   {
     id: "s03-01",
     sceneKey: "scene03",
     blockId: "3.1",
-    localStartSec: 0.0,
-    localEndSec: 3.5,
-    lines: ["Primero, identidad: una petición a /mcp sin token", "recibe 401 con la cabecera WWW-Authenticate."],
+    localStartSec: 0.45,
+    localEndSec: 5.05,
+    lines: ["¿Y la seguridad? Si un cliente intenta entrar", "sin token, recibe un 401 inmediato."],
   },
   {
     id: "s03-02",
     sceneKey: "scene03",
     blockId: "3.1",
-    localStartSec: 3.5,
-    localEndSec: 7.0,
-    lines: ["El cliente descubre tu servidor en /.well-known/*", "y se registra solo vía DCR en /oauth/register."],
+    localStartSec: 5.05,
+    localEndSec: 8.15,
+    lines: ["Primero descubre el servidor", "y se registra dinámicamente,"],
   },
   {
     id: "s03-03",
     sceneKey: "scene03",
     blockId: "3.1",
-    localStartSec: 7.0,
-    localEndSec: 10.5,
-    lines: ["Una persona real inicia sesión en oauth_login.html,", "protegida con CSRF y PKCE S256."],
+    localStartSec: 8.15,
+    localEndSec: 11.45,
+    lines: ["pasa por login humano con PKCE S256"],
   },
   {
     id: "s03-04",
     sceneKey: "scene03",
     blockId: "3.1",
-    localStartSec: 10.5,
-    localEndSec: 14.0,
-    lines: ["POST /oauth/token entrega un JWT HS256", 'con el rol embebido: "role": "operator".'],
+    localStartSec: 11.45,
+    localEndSec: 13.88,
+    lines: ["y obtiene un JWT con su rol embebido."],
   },
   {
     id: "s03-05",
     sceneKey: "scene03",
     blockId: "3.2",
-    localStartSec: 14.0,
-    localEndSec: 17.5,
-    lines: ["Segundo, integridad: la IA puede alucinar un RUC,", "así que validate_sunat_ruc lo verifica antes."],
+    localStartSec: 14.12,
+    localEndSec: 17.35,
+    lines: ["Luego aplicamos Zero Trust", "a los datos que genera la IA."],
   },
   {
     id: "s03-06",
     sceneKey: "scene03",
     blockId: "3.2",
-    localStartSec: 17.5,
-    localEndSec: 21.0,
-    lines: ["Cada dígito se multiplica por los pesos", "5, 4, 3, 2, 7, 6, 5, 4, 3, 2 y la suma da 98."],
+    localStartSec: 17.35,
+    localEndSec: 21.70,
+    lines: ["El validador verifica el prefijo", "y el dígito verificador Módulo 11 de SUNAT:"],
   },
   {
     id: "s03-07",
     sceneKey: "scene03",
     blockId: "3.2",
-    localStartSec: 21.0,
-    localEndSec: 24.0,
-    lines: ["11 - (98 % 11) = 1 coincide con el último dígito:", "20601820111 es válido."],
+    localStartSec: 21.70,
+    localEndSec: 26.88,
+    lines: ["si el modelo alucina un dígito, el esquema", "lo rechaza con 422 antes de tocar la base."],
   },
   {
     id: "s03-08",
     sceneKey: "scene03",
-    blockId: "3.2",
-    localStartSec: 24.0,
-    localEndSec: 27.0,
-    lines: ["20601820112 falla con 422 VALIDATION_ERROR", "y nunca llega a tocar PostgreSQL."],
+    blockId: "3.3",
+    localStartSec: 27.12,
+    localEndSec: 31.95,
+    lines: ["Y si la IA intenta crear un RUC que ya existe,", "el servicio bloquea la sobrescritura,"],
   },
   {
     id: "s03-09",
     sceneKey: "scene03",
     blockId: "3.3",
-    localStartSec: 27.0,
-    localEndSec: 30.0,
-    lines: ["Tercero, anti-sobrescritura: ChatGPT intenta", "create_ruc con un RUC que ya existe."],
+    localStartSec: 31.95,
+    localEndSec: 35.05,
+    lines: ["devuelve CONFLICT_EXISTS con el registro actual"],
   },
   {
     id: "s03-10",
     sceneKey: "scene03",
     blockId: "3.3",
-    localStartSec: 30.0,
-    localEndSec: 33.0,
-    lines: ["RucService lo bloquea con CONFLICT_EXISTS,", "devuelve existing_record y registra DENIED."],
-  },
-  {
-    id: "s03-11",
-    sceneKey: "scene03",
-    blockId: "3.3",
-    localStartSec: 33.0,
-    localEndSec: 36.0,
-    lines: ["La IA te muestra el registro actual", "y te pide confirmación antes de cambiar nada."],
-  },
-  {
-    id: "s03-12",
-    sceneKey: "scene03",
-    blockId: "3.3",
-    localStartSec: 36.0,
-    localEndSec: 39.0,
-    lines: ["Con tu visto bueno, update_ruc fusiona extra_data", "de forma segura y queda registrado ALLOWED."],
+    localStartSec: 35.05,
+    localEndSec: 38.55,
+    lines: ["y exige confirmación humana", "para actualizar sin perder datos."],
   },
 
-  // ── Escena 4 · RBAC Y AUDITORÍA EN VIVO ──────────────────────────────────
+  // ── Escena 4 · RBAC Y AUDITORÍA EN VIVO (local 0 = global 104.5 s) ───────
   {
     id: "s04-01",
     sceneKey: "scene04",
     blockId: "4.1",
-    localStartSec: 0.0,
-    localEndSec: 4.0,
-    lines: ["A la izquierda, el chat; a la derecha, el dashboard", "con el RUC semilla y sus KPIs en vivo."],
+    localStartSec: 0.45,
+    localEndSec: 4.68,
+    lines: ["Veamos cómo funciona en vivo: el chat a la izquierda", "y el tablero de auditoría a la derecha."],
   },
   {
     id: "s04-02",
     sceneKey: "scene04",
     blockId: "4.2",
-    localStartSec: 4.0,
-    localEndSec: 7.0,
-    lines: ["Como viewer, tools/list solo muestra", "dos herramientas: get_ruc y search_rucs."],
+    localStartSec: 4.90,
+    localEndSec: 9.30,
+    lines: ["Con el rol viewer, el servidor oculta", "las herramientas de escritura desde tools/list."],
   },
   {
     id: "s04-03",
     sceneKey: "scene04",
     blockId: "4.2",
-    localStartSec: 7.0,
-    localEndSec: 10.0,
-    lines: ["get_ruc responde al instante", "y aparece una fila verde ALLOWED."],
+    localStartSec: 9.30,
+    localEndSec: 12.60,
+    lines: ["Puede consultar un RUC,", "pero si fuerza un create_ruc,"],
   },
   {
     id: "s04-04",
     sceneKey: "scene04",
     blockId: "4.2",
-    localStartSec: 10.0,
-    localEndSec: 13.0,
-    lines: ["Si se fuerza create_ruc, el middleware RBAC", "responde FORBIDDEN con isError: true."],
+    localStartSec: 12.60,
+    localEndSec: 16.25,
+    lines: ["el middleware lo bloquea con FORBIDDEN", "y registra el rechazo en rojo."],
   },
   {
     id: "s04-05",
     sceneKey: "scene04",
-    blockId: "4.2",
-    localStartSec: 13.0,
-    localEndSec: 16.0,
-    lines: ["El intento queda registrado como DENIED", "en audit_logs, con hora y usuario."],
+    blockId: "4.3",
+    localStartSec: 16.55,
+    localEndSec: 19.90,
+    lines: ["Al cambiar a operator,", "se habilitan cuatro herramientas."],
   },
   {
     id: "s04-06",
     sceneKey: "scene04",
     blockId: "4.3",
-    localStartSec: 16.0,
-    localEndSec: 19.5,
-    lines: ["Como operator, tools/list habilita cuatro", "herramientas: ya puede crear y actualizar."],
+    localStartSec: 19.90,
+    localEndSec: 23.70,
+    lines: ["Ahora registra un RUC válido", "que aparece al instante en el directorio,"],
   },
   {
     id: "s04-07",
     sceneKey: "scene04",
     blockId: "4.3",
-    localStartSec: 19.5,
-    localEndSec: 23.0,
-    lines: ["Le pides buscar y registrar un RUC nuevo;", "pasa la validación Mod-11 y se guarda."],
+    localStartSec: 23.70,
+    localEndSec: 28.45,
+    lines: ["pero si intenta borrar, el servidor vuelve", "a frenarlo y suma otro bloqueo en el tablero."],
   },
   {
     id: "s04-08",
     sceneKey: "scene04",
-    blockId: "4.3",
-    localStartSec: 23.0,
-    localEndSec: 26.5,
-    lines: ["Aparece en el Directorio RUC con su extra_data", "JSONB y un nuevo evento ALLOWED."],
+    blockId: "4.4",
+    localStartSec: 30.40,
+    localEndSec: 34.80,
+    lines: ["Solo el rol admin ve las cinco herramientas", "y puede ejecutar delete_ruc,"],
   },
   {
     id: "s04-09",
     sceneKey: "scene04",
-    blockId: "4.3",
-    localStartSec: 26.5,
-    localEndSec: 30.0,
-    lines: ["Pero si intenta delete_ruc, se bloquea con FORBIDDEN", "y suma otro DENIED a la auditoría."],
-  },
-  {
-    id: "s04-10",
-    sceneKey: "scene04",
     blockId: "4.4",
-    localStartSec: 30.0,
-    localEndSec: 33.5,
-    lines: ["Como admin, tools/list expone", "las cinco herramientas."],
-  },
-  {
-    id: "s04-11",
-    sceneKey: "scene04",
-    blockId: "4.4",
-    localStartSec: 33.5,
-    localEndSec: 37.5,
-    lines: ["delete_ruc exige un reason de al menos", "cinco caracteres antes de ejecutarse."],
-  },
-  {
-    id: "s04-12",
-    sceneKey: "scene04",
-    blockId: "4.4",
-    localStartSec: 37.5,
-    localEndSec: 43.0,
-    lines: ["El borrado queda ALLOWED y el motivo se guarda", "en audit_logs.detail como evidencia forense."],
+    localStartSec: 34.80,
+    localEndSec: 40.05,
+    lines: ["enviando siempre un motivo obligatorio", "grabado como evidencia forense en audit_logs."],
   },
 
-  // ── Escena 5 · INTEGRACIÓN EN TU SERVIDOR ────────────────────────────────
+  // ── Escena 5 · INTEGRACIÓN EN TU SERVIDOR (local 0 = global 148.0 s) ─────
   {
     id: "s05-01",
     sceneKey: "scene05",
     blockId: "5.1",
-    localStartSec: 0.0,
-    localEndSec: 4.5,
-    lines: ["MCP es un estándar abierto con SDKs oficiales", "para .NET / C#, Python, TypeScript y Java."],
+    localStartSec: 0.42,
+    localEndSec: 3.15,
+    lines: ["Lo mejor es que MCP es agnóstico al lenguaje."],
   },
   {
     id: "s05-02",
     sceneKey: "scene05",
     blockId: "5.1",
-    localStartSec: 4.5,
-    localEndSec: 9.0,
-    lines: ["No necesitas migrar tu backend:", "MCP envuelve los endpoints que ya tienes."],
+    localStartSec: 3.15,
+    localEndSec: 8.86,
+    lines: ["Operes en .NET y C#, Python, Node o Java,", "no necesitas migrar tu backend."],
   },
   {
     id: "s05-03",
     sceneKey: "scene05",
     blockId: "5.2",
-    localStartSec: 9.0,
-    localEndSec: 12.5,
-    lines: ["Basta un solo agente de IA. Primero, pídele", "que audite tus versiones y endpoints actuales."],
+    localStartSec: 9.12,
+    localEndSec: 12.90,
+    lines: ["Basta un único asistente de IA en tu proyecto", "con un prompt claro:"],
   },
   {
     id: "s05-04",
     sceneKey: "scene05",
     blockId: "5.2",
-    localStartSec: 12.5,
-    localEndSec: 16.0,
-    lines: ["Luego, que instale el SDK MCP oficial", "de tu lenguaje; en .NET, el de ASP.NET Core."],
+    localStartSec: 12.90,
+    localEndSec: 18.92,
+    lines: ["auditar tus endpoints, instalar el SDK oficial", "de MCP y envolver tus servicios existentes."],
   },
   {
     id: "s05-05",
     sceneKey: "scene05",
-    blockId: "5.2",
-    localStartSec: 16.0,
-    localEndSec: 20.0,
-    lines: ["Por último, que cree el adaptador sobre tus servicios", "con OAuth, DTOs y audit_logs."],
+    blockId: "5.3",
+    localStartSec: 19.15,
+    localEndSec: 23.40,
+    lines: ["En cuatro módulos —servidor, herramientas,", "permisos OAuth y auditoría—"],
   },
   {
     id: "s05-06",
     sceneKey: "scene05",
     blockId: "5.3",
-    localStartSec: 20.0,
-    localEndSec: 23.5,
-    lines: ["El agente crea una carpeta mcp/: server expone /mcp", "y tools llama a tus servicios existentes."],
+    localStartSec: 23.40,
+    localEndSec: 26.72,
+    lines: ["dejas tu API lista para conectarse con IA."],
   },
   {
     id: "s05-07",
     sceneKey: "scene05",
-    blockId: "5.3",
-    localStartSec: 23.5,
-    localEndSec: 27.0,
-    lines: ["auth_rbac aplica OAuth 2.1 y permisos por rol;", "audit registra quién hizo qué y cuándo."],
+    blockId: "5.4",
+    localStartSec: 26.88,
+    localEndSec: 29.15,
+    lines: ["Identidad, integridad y trazabilidad:"],
   },
   {
     id: "s05-08",
     sceneKey: "scene05",
     blockId: "5.4",
-    localStartSec: 27.0,
-    localEndSec: 31.0,
-    lines: ["Identidad, integridad y trazabilidad:", "así conectas la IA a tu servidor sin perder el control."],
+    localStartSec: 29.15,
+    localEndSec: 31.82,
+    lines: ["los tres pilares de un MCP listo para producción."],
   },
 ];
 
 export interface ResolvedSubtitle extends SubtitleCue {
   readonly globalStartSec: number;
   readonly globalEndSec: number;
-  /** Frame global inicial (inclusivo). */
   readonly startFrame: number;
-  /** Frame global final (exclusivo). */
   readonly endFrame: number;
 }
 
-/** Resuelve los cues a tiempos/frames globales para un `fps` dado. */
 export const resolveSubtitles = (fps: number = VIDEO_FPS): readonly ResolvedSubtitle[] =>
   SUBTITLE_CUES.map((cue) => {
     const globalStartSec = toGlobalSec(cue.sceneKey, cue.localStartSec, fps);
@@ -431,10 +478,8 @@ export const resolveSubtitles = (fps: number = VIDEO_FPS): readonly ResolvedSubt
     };
   });
 
-/** Subtítulos resueltos al framerate contractual (60 fps). */
 export const SUBTITLES: readonly ResolvedSubtitle[] = resolveSubtitles(VIDEO_FPS);
 
-/** Cue activo en un frame global (o `null` en márgenes de salida/transiciones). */
 export const getSubtitleAtGlobalFrame = (
   frame: number,
   subtitles: readonly ResolvedSubtitle[] = SUBTITLES,
