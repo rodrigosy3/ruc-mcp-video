@@ -31,16 +31,18 @@ const SyncedAudioSegment: React.FC<{
   const sourceDurationFrames = Math.max(1, sec(seg.sourceEndSec - seg.sourceStartSec, fps));
   const playedParentFrames = Math.max(4, Math.round(sourceDurationFrames / seg.playbackRate));
   const endFrame = fromFrame + playedParentFrames;
-  const edgeFade = Math.max(2, Math.round(0.04 * fps));
 
+  // Cada segmento ya incluye >=150 ms de silencio digital real (< -80 dB) antes de la primera letra
+  // y >=80 ms después de la última. Evitamos `volume = 0` en `fromFrame` (que omitiría registrar el
+  // primer frame en `@remotion/media`) usando un micro-guard de 1 frame (0.5 -> 1.0) dentro del silencio.
   const segVolume =
     baseVolume *
     Math.min(
-      interpolate(frame, [fromFrame, fromFrame + edgeFade], [0, 1], {
+      interpolate(frame, [fromFrame, fromFrame + 1], [0.5, 1], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       }),
-      interpolate(frame, [endFrame - edgeFade, endFrame], [1, 0], {
+      interpolate(frame, [endFrame - 2, endFrame], [1, 0.25], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       }),
