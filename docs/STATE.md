@@ -167,5 +167,31 @@
 - **Bloque `2.3` (`00:50.5 – 01:05.0` · `ToolCatalogGrid.tsx` en `432121d`):** Aprobado al 100 % (corrige el foco en 3 tiempos separando lectura, escritura `create/update` y `delete_ruc` en rojo).
 - **Escena `04` completa (`01:45.0 – 02:28.0` · `Scene04RbacAuditDemo.tsx`, `AuditLogTable.tsx`, `RucTableMock.tsx` en `432121d`):** Aprobada al 100 % en diseño, densidad de información y sincronía.
 
-### Lote 3 (`02:37 – 03:00` · Bloques `5.2`, `5.3` y `5.4`)
-- *En espera de las observaciones finales del usuario sobre los últimos 23 segundos del video.*
+### Lote 3 definido (`02:37 – 03:00` · Bloques `5.2` a `5.5`)
+
+| ID | Bloque y Tramo | Base Elegida | Archivos Objetivo | Complejidad / Modelo Sugerido | Estado | Especificación de Ejecución |
+| :---: | :--- | :--- | :--- | :---: | :---: | :--- |
+| **T-11** | **5.2 Prompt al Asistente** (`02:37–02:48`) | Derecha (`432121d`) + peso real de prompt de `v1` | `src/components/domain/SingleAgentPromptSplit.tsx` | **BAJA-MEDIA** *(Sonnet / Pro)* | PENDIENTE | Conservar la compactación y animación de `Pasos del agente` de `432121d`. En la tarjeta izquierda: (1) cambiar encabezado `"Tu solicitud"` por **`Prompt para tu agente`** (+ badge sutil `Sin multi-agente`); (2) recuperar en tono secundario la apertura senior (*"Actúa como ingeniero backend senior en mi repositorio. Trabaja por pasos sin duplicar lógica:"*) y el guardarraíl inferior (*"Regla: nunca des acceso SQL directo a la IA."*), manteniendo la iluminación/subrayado láser **exclusivamente sobre las 3 instrucciones que pronuncia el guion** (`3.8s`, `5.85s`, `7.8s`). |
+| **T-12** | **5.3 Carpeta `mcp/`** (`02:48–02:55`) | **Fusión `ce24705` + `432121d`** (carpeta `mcp/` con **archivos** dentro) | `src/components/domain/AgnosticFolderTree.tsx` | **BAJA-MEDIA** *(Sonnet / Pro)* | PENDIENTE | Mantener los 4 nombres exactos del guion (`server`, `tools`, `auth_rbac`, `audit`), pero corregir su semántica visual: mostrar `tu-proyecto/ └── 📁 mcp/` como carpeta contenedora y sus 4 hijos con ramas de árbol (`├──` / `└──` animados a `1.2s, 1.85s, 2.55s, 3.25s`), **ícono de archivo de código y sin `/` final** (para que se lean inequívocamente como archivos/módulos dentro de `mcp/`, no subcarpetas). En `Program.cs` recuperar comentarios breves de contexto (`// tus endpoints actuales`, `// nueva capa MCP`). |
+| **T-13** | **5.4–5.5 Tres Pilares** (`02:55–03:00`) | Derecha (`432121d`) + titular y micro-cierre de `v1` | `src/scenes/Scene05AdoptInYourServer.tsx` (`ZeroTrustClosureBlock`) | **BAJA** *(Flash / Rápido)* | PENDIENTE | Conservar la versión derecha (`432121d`) como ganadora, ampliando el titular superior a **`Tres pilares Zero Trust para abrir tu servidor a la IA`**, agregando en la parte inferior de cada tarjeta una línea concisa de 6–8 palabras (como en `ce24705` pero sin verbosidad) + chip de subtítulo (`OAuth 2.1`, `Validación DTO`, `RBAC + audit_logs`) y pie `● ruc-mcp-demo · Model Context Protocol sobre endpoints existentes`. |
+
+---
+
+### Orden y Agrupación Recomendada por Nivel de Modelo
+
+> **Regla de oro para todos los modelos:** NO alterar `AudioTrack.tsx`, `subtitles.ts`, `ToolCatalogGrid.tsx` (Bloque `2.3`) ni ningún archivo de la **Escena 4** (`Scene04RbacAuditDemo.tsx`, `AuditLogTable.tsx`, `RucTableMock.tsx`), que ya están **100 % aprobados y sincronizados**. Al terminar cada tarea o grupo: validar `npx tsc --noEmit` + `npx remotion still` en los frames afectados, marcar `COMPLETADO` en la tabla, hacer commit en `dev` y `git push origin dev:dev` (prohibido tocar `main`).
+
+1. **Paquete Rápido (Complejidad BAJA — Modelo ligero/rápido como Flash o Haiku):**
+   - Tareas: **`T-04`**, **`T-08`**, **`T-13`**
+2. **Paquete Intermedio (Complejidad BAJA-MEDIA / MEDIA — Modelo equilibrado como Sonnet o Gemini Pro Medium):**
+   - Sub-lote A: **`T-02`**, **`T-03`**, **`T-06`**
+   - Sub-lote B: **`T-07`**, **`T-10`**, **`T-11`**, **`T-12`**
+3. **Paquete Potente (Complejidad MEDIA-ALTA / ALTA — Modelo frontera como Claude Opus o Gemini Pro High):**
+   - Tareas: **`T-01`**, **`T-05`**, **`T-09`**
+4. **Cierre Final (`qa-auditor` / exportación MP4 definitivo):**
+   - Ejecutar `docs/handoffs/05-qa-auditor-verification.md` y exportar el MP4 final unificado.
+
+#### Plantilla rápida para lanzar cualquier lote en una sesión o cambio de modelo
+```text
+Actúa estrictamente como `frontend-ui` según `AGENTS.md`. Lee `docs/STATE.md` §9 y ejecuta únicamente las tareas [IDs, ej. T-04, T-08, T-13]. Cuando una tarea pida rescatar elementos de la v1, consulta `git show ce24705:<archivo>`. Respeta los bloques congelados y la sincronización de `locucion.mp3`, verifica con `npx tsc --noEmit` y `npx remotion still`, marca esas tareas como COMPLETADO en `docs/STATE.md` y haz commit + push únicamente a `origin/dev` (sin tocar `main`).
+```
