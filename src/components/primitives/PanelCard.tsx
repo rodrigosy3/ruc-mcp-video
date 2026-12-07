@@ -61,7 +61,7 @@ export const PanelCard: React.FC<PanelCardProps> = ({
   const p = enter === "none" ? 1 : springIn({ frame, fps, delaySec, preset: springPreset });
 
   const isLight = tone === "light";
-  const background = isLight ? form.background : cad.surface;
+  const background = isLight ? withAlpha(form.background, 0.54) : cad.surface;
   const borderColor = active ? accentColor : isLight ? form.border : cad.border;
   const textPrimary = isLight ? form.text : cad.textPrimary;
   const textSecondary = isLight ? withAlpha(form.text, 0.6) : cad.textSecondary;

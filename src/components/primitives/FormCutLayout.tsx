@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import {
+  cad,
   fontSize,
   fontWeight,
   fonts,
@@ -43,8 +44,20 @@ export const FormCutLayout: React.FC<FormCutLayoutProps> = ({
   children,
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, durationInFrames } = useVideoConfig();
   const { x, y, width, height } = layout.safeArea;
+
+  // Transición suave de entrada y salida sobre el lienzo oscuro CAD para evitar deslumbramiento brusco.
+  const fadeInFrames = Math.round(0.32 * fps);
+  const fadeOutFrames = Math.round(0.28 * fps);
+  const enterAlpha = clampInterpolate(frame, [0, fadeInFrames], [0, 1], EASE.inOut);
+  const exitAlpha = clampInterpolate(
+    frame,
+    [Math.max(fadeInFrames + 1, durationInFrames - fadeOutFrames), durationInFrames],
+    [1, 0],
+    EASE.inOut,
+  );
+  const sheetOpacity = Math.min(enterAlpha, exitAlpha);
 
   const draw = springIn({ frame, fps, delaySec, preset: "soft", durationSec: 0.9 });
   const label = springIn({ frame, fps, delaySec: delaySec + 0.25, preset: "gentle" });
@@ -54,21 +67,36 @@ export const FormCutLayout: React.FC<FormCutLayoutProps> = ({
   const tick = clampInterpolate(draw, [0.6, 1], [0, 1], EASE.out);
 
   return (
-    <AbsoluteFill style={{ backgroundColor: form.background, color: form.text, fontFamily: fonts.sans }}>
-      {/* Grilla técnica clara */}
+    <AbsoluteFill style={{ backgroundColor: cad.background }}>
       <AbsoluteFill
         style={{
-          backgroundImage: [
-            `linear-gradient(to right, ${withAlpha(form.muted, 0.9)} 1px, transparent 1px)`,
-            `linear-gradient(to bottom, ${withAlpha(form.muted, 0.9)} 1px, transparent 1px)`,
-            `linear-gradient(to right, ${withAlpha(form.muted, 0.45)} 1px, transparent 1px)`,
-            `linear-gradient(to bottom, ${withAlpha(form.muted, 0.45)} 1px, transparent 1px)`,
-          ].join(", "),
-          backgroundSize: `${grid * 5}px ${grid * 5}px, ${grid * 5}px ${grid * 5}px, ${grid}px ${grid}px, ${grid}px ${grid}px`,
-          backgroundPosition: `${x}px ${y}px`,
-          opacity: 0.8,
+          backgroundColor: form.background,
+          color: form.text,
+          fontFamily: fonts.sans,
+          opacity: sheetOpacity,
         }}
-      />
+      >
+        {/* Viñeta cálida de papel técnico que suaviza el contraste periférico */}
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(circle at 50% 48%, transparent 42%, ${withAlpha(form.muted, 0.42)} 100%)`,
+            pointerEvents: "none",
+          }}
+        />
+
+        {/* Cuadrícula CAD técnica claramente legible bajo tarjetas semitransparentes */}
+        <AbsoluteFill
+          style={{
+            backgroundImage: [
+              `linear-gradient(to right, ${withAlpha(form.border, 0.14)} 1px, transparent 1px)`,
+              `linear-gradient(to bottom, ${withAlpha(form.border, 0.14)} 1px, transparent 1px)`,
+              `linear-gradient(to right, ${withAlpha(form.border, 0.065)} 1px, transparent 1px)`,
+              `linear-gradient(to bottom, ${withAlpha(form.border, 0.065)} 1px, transparent 1px)`,
+            ].join(", "),
+            backgroundSize: `${grid * 5}px ${grid * 5}px, ${grid * 5}px ${grid * 5}px, ${grid}px ${grid}px, ${grid}px ${grid}px`,
+            backgroundPosition: `${x}px ${y}px`,
+          }}
+        />
 
       {/* Marco que se dibuja */}
       <svg
@@ -198,6 +226,7 @@ export const FormCutLayout: React.FC<FormCutLayoutProps> = ({
       >
         {children}
       </div>
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
