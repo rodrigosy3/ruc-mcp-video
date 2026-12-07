@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { sec } from "../../config/timeline";
+import { SINGLE_AGENT_PROMPT_FOOTER } from "../../data/fixtures";
 import {
   cad,
   fontWeight,
@@ -12,12 +13,16 @@ import {
   tabularNums,
   withAlpha,
 } from "../../theme/tokens";
+import { StatusBadge } from "../primitives/StatusBadge";
 import { lerp, springIn } from "../primitives/motion";
 
 export interface SingleAgentPromptSplitProps {
   readonly delaySec?: number;
   readonly style?: CSSProperties;
 }
+
+const PROMPT_CONTEXT_LINE =
+  "Actúa como ingeniero backend senior en mi repositorio. Trabaja por pasos sin duplicar lógica:";
 
 const PROMPT_CLAUSES = [
   "Revisa las versiones y endpoints de mi proyecto.",
@@ -33,9 +38,10 @@ const CHECKLIST_ITEMS = [
 ] as const;
 
 /**
- * Split limpio de la Escena 5.2 (`9.0 – 20.0 s`):
- * Izquierda: un único prompt conciso iluminado cláusula por cláusula con la voz.
- * Derecha: pasos claros del asistente sin texto redundante.
+ * Split híbrido de la Escena 5.2 (`9.0 – 19.1 s`, T-11):
+ * Izquierda: `Prompt para tu agente` con contexto senior y guardarraíl Zero Trust en tono
+ * secundario, iluminando/subrayando exclusivamente las 3 cláusulas pronunciadas en la locución.
+ * Derecha: `Pasos del agente` compacto y reactivo.
  */
 export const SingleAgentPromptSplit: React.FC<SingleAgentPromptSplitProps> = ({
   delaySec = 0.2,
@@ -45,7 +51,7 @@ export const SingleAgentPromptSplit: React.FC<SingleAgentPromptSplitProps> = ({
   const { fps } = useVideoConfig();
 
   // Locución 5.2 (local 0 = 157.0 s global):
-  // 3.9s: "auditar tus endpoints..." | 5.9s: "instalar el SDK oficial..." | 7.8s: "y envolver tus servicios..."
+  // 3.8s: "auditar tus endpoints..." | 5.85s: "instalar el SDK oficial..." | 7.8s: "y envolver tus servicios..."
   const clauseAt = [3.8, 5.85, 7.8] as const;
   const checkAt = [3.8, 5.85, 7.8, 8.9] as const;
 
@@ -61,7 +67,7 @@ export const SingleAgentPromptSplit: React.FC<SingleAgentPromptSplitProps> = ({
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "1.12fr 0.88fr",
+        gridTemplateColumns: "1.14fr 0.86fr",
         gap: 32,
         width: "100%",
         height: "100%",
@@ -69,15 +75,15 @@ export const SingleAgentPromptSplit: React.FC<SingleAgentPromptSplitProps> = ({
         ...style,
       }}
     >
-      {/* Izquierda: Tu solicitud */}
+      {/* Izquierda: Prompt para tu agente */}
       <div
         style={{
           position: "relative",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "center",
-          gap: 22,
-          padding: "36px 40px",
+          justifyContent: "space-between",
+          gap: 18,
+          padding: "30px 36px",
           borderRadius: radius.lg,
           backgroundColor: cad.surface,
           border: `1.5px solid ${cad.border}`,
@@ -99,9 +105,34 @@ export const SingleAgentPromptSplit: React.FC<SingleAgentPromptSplitProps> = ({
           }}
         />
 
-        <span style={{ ...tabularNums, fontSize: 18, color: cad.textSecondary }}>Tu solicitud</span>
+        {/* Encabezado con peso real de prompt */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ width: 8, height: 8, borderRadius: 99, backgroundColor: laser.main }} />
+            <span style={{ ...tabularNums, fontSize: 19, fontWeight: fontWeight.bold, color: cad.textPrimary }}>
+              Prompt para tu agente
+            </span>
+          </div>
+          <StatusBadge status="MCP" label="Sin multi-agente" size="sm" delaySec={0.35} />
+        </div>
 
-        <div style={{ fontSize: 33, lineHeight: 1.46, color: cad.textSecondary }}>
+        {/* Apertura de rol senior en tono secundario (contexto del prompt) */}
+        <div
+          style={{
+            padding: "12px 16px",
+            borderRadius: radius.sm,
+            backgroundColor: withAlpha(cad.background, 0.72),
+            borderLeft: `3px solid ${withAlpha(semantic.mcp, 0.7)}`,
+            fontSize: 18,
+            color: cad.textSecondary,
+            lineHeight: 1.35,
+          }}
+        >
+          &ldquo;{PROMPT_CONTEXT_LINE}&rdquo;
+        </div>
+
+        {/* Cuerpo principal del prompt sincronizado con la locución */}
+        <div style={{ fontSize: 30, lineHeight: 1.48, color: cad.textSecondary }}>
           {PROMPT_CLAUSES.map((clause, idx) => {
             const isCurrent = activeClause === idx;
             const reached = frame >= sec(clauseAt[idx], fps) || idx === 0;
@@ -109,7 +140,7 @@ export const SingleAgentPromptSplit: React.FC<SingleAgentPromptSplitProps> = ({
               <span
                 key={clause}
                 style={{
-                  color: isCurrent ? cad.textPrimary : reached ? withAlpha(cad.textPrimary, 0.85) : cad.textSecondary,
+                  color: isCurrent ? cad.textPrimary : reached ? withAlpha(cad.textPrimary, 0.86) : cad.textSecondary,
                   fontWeight: isCurrent ? fontWeight.bold : fontWeight.regular,
                   borderBottom: isCurrent ? `3px solid ${laser.main}` : "3px solid transparent",
                   paddingBottom: 2,
@@ -121,16 +152,38 @@ export const SingleAgentPromptSplit: React.FC<SingleAgentPromptSplitProps> = ({
             );
           })}
         </div>
+
+        {/* Guardarraíl inferior Zero Trust */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "10px 14px",
+            borderRadius: radius.sm,
+            backgroundColor: withAlpha(semantic.denied, 0.08),
+            border: `1px dashed ${withAlpha(semantic.denied, 0.55)}`,
+            ...tabularNums,
+            fontSize: 15,
+          }}
+        >
+          <span style={{ color: withAlpha(cad.textPrimary, 0.88) }}>
+            <span style={{ color: semantic.denied, fontWeight: fontWeight.bold }}>Regla: </span>
+            &ldquo;{SINGLE_AGENT_PROMPT_FOOTER}&rdquo;
+          </span>
+          <span style={{ color: cad.textSecondary, fontSize: 13 }}>Zero Trust</span>
+        </div>
       </div>
 
-      {/* Derecha: Pasos del agente */}
+      {/* Derecha: Pasos del agente (compactación y animación aprobadas de 432121d) */}
       <div
         style={{
+          position: "relative",
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          gap: 22,
-          padding: "36px 40px",
+          gap: 24,
+          padding: "34px 38px",
           borderRadius: radius.lg,
           backgroundColor: cad.surface,
           border: `1.5px solid ${cad.border}`,
@@ -138,11 +191,23 @@ export const SingleAgentPromptSplit: React.FC<SingleAgentPromptSplitProps> = ({
           color: cad.textPrimary,
           opacity: rightIn,
           translate: `${lerp(24, 0, rightIn)}px 0px`,
+          overflow: "hidden",
         }}
       >
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            height: 3,
+            width: `${rightIn * 100}%`,
+            backgroundColor: semantic.allowed,
+          }}
+        />
+
         <span style={{ ...tabularNums, fontSize: 18, color: cad.textSecondary }}>Pasos del agente</span>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           {CHECKLIST_ITEMS.map((label, idx) => {
             const reached = idx === 0 || frame >= sec(checkAt[idx], fps);
             return (

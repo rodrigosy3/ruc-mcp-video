@@ -257,8 +257,13 @@ const GeneratedMcpFolderBlock: React.FC = () => {
   );
 };
 
-// ── Bloques 5.4 y 5.5 (27.0 – 32.0 s): 3 Pilares Zero Trust + Fade Out ─────
+// ── Bloques 5.4 y 5.5 (26.8 – 32.0 s): 3 Pilares Zero Trust + Fade Out (T-13) ─
 const PILLAR_COLORS = [semantic.mcp, semantic.allowed, laser.main] as const;
+const PILLAR_TAKEAWAYS = [
+  "Login humano con PKCE y rol en JWT.",
+  "Esquemas y reglas antes de tocar tu base.",
+  "Doble filtro por rol y evidencia en audit_logs.",
+] as const;
 
 const ZeroTrustClosureBlock: React.FC = () => {
   const frame = useCurrentFrame();
@@ -278,19 +283,21 @@ const ZeroTrustClosureBlock: React.FC = () => {
   );
 
   return (
-    <CadGridBackground perspective focal={{ x: 50, y: 48 }} haloIntensity={0.6}>
-      <SafeArea style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
-        <div style={{ fontFamily: fonts.sans, opacity: headIn, translate: `0px ${lerp(14, 0, headIn)}px`, marginTop: 28 }}>
+    <CadGridBackground perspective focal={{ x: 50, y: 48 }} haloIntensity={0.62}>
+      <SafeArea style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 26 }}>
+        <div style={{ fontFamily: fonts.sans, opacity: headIn, translate: `0px ${lerp(14, 0, headIn)}px`, marginTop: 18 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ width: 3, height: 18, backgroundColor: laser.main }} />
-            <span style={{ ...tabularNums, fontSize: 18, color: cad.textSecondary }}>Zero Trust</span>
+            <span style={{ ...tabularNums, fontSize: 18, color: laser.main, fontWeight: fontWeight.bold, letterSpacing: letterSpacing.wide }}>
+              SÍNTESIS DE ARQUITECTURA · PRODUCCIÓN SEGURA
+            </span>
           </div>
-          <div style={{ fontSize: 54, fontWeight: fontWeight.heavy, color: cad.textPrimary, marginTop: 8 }}>
-            Tres controles para tu servidor
+          <div style={{ fontSize: 52, fontWeight: fontWeight.heavy, color: cad.textPrimary, marginTop: 8 }}>
+            Tres pilares Zero Trust para abrir tu servidor a la IA
           </div>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 28, flex: 1, maxHeight: 280 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 28, flex: 1, maxHeight: 365 }}>
           {ZERO_TRUST_PILLARS.map((pillar, idx) => {
             const pIn = springIn({ frame, fps, delaySec: pillarDelays[idx], preset: "gentle" });
             const color = PILLAR_COLORS[idx];
@@ -301,13 +308,12 @@ const ZeroTrustClosureBlock: React.FC = () => {
                   position: "relative",
                   display: "flex",
                   flexDirection: "column",
-                  justifyContent: "center",
-                  gap: 16,
-                  padding: "34px 36px",
+                  justifyContent: "space-between",
+                  padding: "30px 32px",
                   borderRadius: radius.lg,
                   backgroundColor: cad.surface,
                   border: `1.5px solid ${color}`,
-                  boxShadow: `${shadows.elevation2}, 0 0 ${Math.round(16 + 8 * pulse)}px ${withAlpha(color, 0.2)}`,
+                  boxShadow: `${shadows.elevation2}, 0 0 ${Math.round(16 + 8 * pulse)}px ${withAlpha(color, 0.22)}`,
                   fontFamily: fonts.sans,
                   color: cad.textPrimary,
                   opacity: pIn,
@@ -325,8 +331,32 @@ const ZeroTrustClosureBlock: React.FC = () => {
                     backgroundColor: color,
                   }}
                 />
-                <div style={{ fontSize: 44, fontWeight: fontWeight.heavy }}>{pillar.title}</div>
-                <div style={{ ...tabularNums, fontSize: 22, color: cad.textSecondary }}>{pillar.detail}</div>
+                <div>
+                  <div style={{ ...tabularNums, fontSize: 15, fontWeight: fontWeight.bold, color }}>
+                    PILAR 0{idx + 1}
+                  </div>
+                  <div style={{ fontSize: 42, fontWeight: fontWeight.heavy, marginTop: 6 }}>{pillar.title}</div>
+                  <div
+                    style={{
+                      ...tabularNums,
+                      display: "inline-block",
+                      marginTop: 12,
+                      padding: "6px 14px",
+                      borderRadius: radius.sm,
+                      backgroundColor: withAlpha(color, 0.14),
+                      border: `1px solid ${withAlpha(color, 0.6)}`,
+                      color,
+                      fontSize: 18,
+                      fontWeight: fontWeight.bold,
+                    }}
+                  >
+                    {pillar.detail}
+                  </div>
+                </div>
+
+                <div style={{ fontSize: 20, color: cad.textSecondary, lineHeight: 1.35, fontWeight: fontWeight.medium }}>
+                  {PILLAR_TAKEAWAYS[idx]}
+                </div>
               </div>
             );
           })}
@@ -334,14 +364,20 @@ const ZeroTrustClosureBlock: React.FC = () => {
 
         <div
           style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 14,
             opacity: footerIn,
             ...tabularNums,
-            fontSize: 20,
+            fontSize: 19,
             color: cad.textSecondary,
-            paddingBottom: 16,
+            paddingBottom: 14,
           }}
         >
-          {PROJECT_FOOTER}
+          <span style={{ color: laser.main, fontWeight: fontWeight.bold }}>● {PROJECT_FOOTER}</span>
+          <span>·</span>
+          <span>Model Context Protocol sobre endpoints existentes</span>
         </div>
       </SafeArea>
 
