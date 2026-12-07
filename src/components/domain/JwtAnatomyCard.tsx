@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { sec } from "../../config/timeline";
-import { JWT_FIXTURE, JWT_TTL_MINUTES } from "../../data/fixtures";
+import { JWT_FIXTURE, JWT_TTL_DAYS } from "../../data/fixtures";
 import {
   cad,
   fontWeight,
@@ -24,8 +24,9 @@ export interface JwtAnatomyCardProps {
 }
 
 /**
- * Tarjeta limpia de anatomía del JWT `HS256`: sin bloques densos en base64,
- * enfocada directamente en el payload decodificado, `"role": "operator"` y vigencia.
+ * Tarjeta limpia de anatomía del JWT `HS256` (T-07):
+ * destaca `"role": "operator"`, muestra la cabecera `Authorization: Bearer <jwt> -> POST /mcp`
+ * y presenta la vigencia solicitada de `30 días`.
  */
 export const JwtAnatomyCard: React.FC<JwtAnatomyCardProps> = ({
   appearAtSec = 0.5,
@@ -51,7 +52,7 @@ export const JwtAnatomyCard: React.FC<JwtAnatomyCardProps> = ({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        gap: 18,
+        gap: 16,
         padding: 26,
         backgroundColor: cad.surface,
         borderRadius: radius.lg,
@@ -94,7 +95,7 @@ export const JwtAnatomyCard: React.FC<JwtAnatomyCardProps> = ({
           minHeight: 0,
           display: "flex",
           alignItems: "center",
-          padding: "16px 12px",
+          padding: "14px 12px",
           borderRadius: radius.md,
           border: `1px solid ${focus > 0.2 ? withAlpha(laser.main, 0.7) : cad.border}`,
           backgroundColor: withAlpha(cad.background, 0.85),
@@ -111,12 +112,30 @@ export const JwtAnatomyCard: React.FC<JwtAnatomyCardProps> = ({
           highlightKeys={["role"]}
           highlightFromSec={focusRoleAtSec}
           accentColor={laser.main}
-          fontSize={22}
+          fontSize={21}
         />
       </div>
 
+      <div
+        style={{
+          ...tabularNums,
+          padding: "9px 12px",
+          borderRadius: radius.sm,
+          backgroundColor: withAlpha(semantic.mcp, 0.1),
+          border: `1px solid ${withAlpha(semantic.mcp, 0.45)}`,
+          fontSize: 14,
+          color: semantic.mcp,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <span>Authorization: Bearer &lt;jwt&gt;</span>
+        <span style={{ color: cad.textPrimary }}>→ POST /mcp</span>
+      </div>
+
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", ...tabularNums, fontSize: 16 }}>
-        <span style={{ color: semantic.allowed, fontWeight: fontWeight.bold }}>Vigencia · {JWT_TTL_MINUTES} min</span>
+        <span style={{ color: semantic.allowed, fontWeight: fontWeight.bold }}>Vigencia · {JWT_TTL_DAYS} días</span>
         <span style={{ color: cad.textSecondary }}>token sintético</span>
       </div>
     </div>

@@ -300,8 +300,9 @@ export const OAUTH_SEQUENCE: readonly OAuthStepFixture[] = [
   },
 ];
 
-/** TTL del JWT emitido por app/core/security.py. */
-export const JWT_TTL_MINUTES = 240;
+/** Vigencia mostrada en video para el JWT emitido (30 días). */
+export const JWT_TTL_DAYS = 30;
+export const JWT_TTL_MINUTES = JWT_TTL_DAYS * 24 * 60;
 
 const JWT_IAT = 1796558400; // 2026-12-06T12:00:00Z (sintético)
 
@@ -551,21 +552,22 @@ export interface CodeSnippetFixture {
   readonly highlightSteps: readonly (readonly number[])[];
 }
 
-/** app/main.py — montaje de /mcp junto a / y /api/v1/* (Escena 2.2). */
+/** app/main.py — montaje de /mcp junto a /health, /oauth y /api/v1/* (Escena 2.2). */
 export const MAIN_PY_SNIPPET: CodeSnippetFixture = {
   path: "app/main.py",
   language: "python",
   lines: [
     "from fastapi import FastAPI",
-    "from app.api import dashboard_routes, oauth_routes",
+    "from app.api import dashboard_routes, health_routes, oauth_routes",
     "from app.mcp.server import mcp_server",
     "",
     'app = FastAPI(title="ruc-mcp-demo")',
+    "app.include_router(health_routes.router)     # GET /health",
     "app.include_router(oauth_routes.router)      # /.well-known/* · /oauth/*",
     "app.include_router(dashboard_routes.router)  # GET / · /api/v1/*",
     'app.mount("/mcp", mcp_server.streamable_http_app())  # stateless_http=True',
   ],
-  highlightSteps: [[0, 4], [5, 6], [2, 7]],
+  highlightSteps: [[0, 4], [1, 5, 6, 7], [2, 8]],
 };
 
 /** Equivalente en .NET / C# con el SDK oficial (Escena 5). */

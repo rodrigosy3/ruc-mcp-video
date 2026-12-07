@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { sec } from "../../config/timeline";
-import { SEED_RUC_MOD11, computeMod11Breakdown } from "../../data/fixtures";
+import { SEED_RUC, SEED_RUC_MOD11, computeMod11Breakdown } from "../../data/fixtures";
 import {
   cad,
   fontWeight,
@@ -63,16 +63,27 @@ export const Mod11Calculator: React.FC<Mod11CalculatorProps> = ({ delaySec = 0.2
   const invalidReached = frame >= sec(invalidCardAtSec, fps);
 
   return (
-    <div style={{ display: "flex", gap: 28, width: "100%", height: "100%", fontFamily: fonts.sans, ...style }}>
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 28,
+        width: "100%",
+        height: "100%",
+        fontFamily: fonts.sans,
+        ...style,
+      }}
+    >
       {/* Izquierda: Tabla Dígito / Peso / Producto + Fórmula */}
       <div
         style={{
           position: "relative",
           flex: 0.6,
+          height: 580,
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "28px 30px",
+          padding: "24px 28px",
           backgroundColor: cad.surface,
           borderRadius: radius.lg,
           border: `1px solid ${cad.border}`,
@@ -81,6 +92,7 @@ export const Mod11Calculator: React.FC<Mod11CalculatorProps> = ({ delaySec = 0.2
           opacity: leftIn,
           translate: `${lerp(-28, 0, leftIn)}px 0px`,
           overflow: "hidden",
+          boxSizing: "border-box",
         }}
       >
         <div
@@ -228,13 +240,14 @@ export const Mod11Calculator: React.FC<Mod11CalculatorProps> = ({ delaySec = 0.2
         </div>
       </div>
 
-      {/* Derecha: 2 tarjetas minimalistas (Válido vs 422) */}
+      {/* Derecha: 2 tarjetas minimalistas con aire vertical (Válido vs 422) */}
       <div
         style={{
           flex: 0.4,
+          height: 580,
           display: "flex",
           flexDirection: "column",
-          gap: 24,
+          gap: 22,
           opacity: rightIn,
           translate: `${lerp(28, 0, rightIn)}px 0px`,
         }}
@@ -245,8 +258,8 @@ export const Mod11Calculator: React.FC<Mod11CalculatorProps> = ({ delaySec = 0.2
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
-            gap: 16,
-            padding: "28px 32px",
+            gap: 12,
+            padding: "22px 30px",
             borderRadius: radius.lg,
             backgroundColor: cad.surface,
             border: `1.5px solid ${withAlpha(semantic.allowed, 0.8)}`,
@@ -254,10 +267,13 @@ export const Mod11Calculator: React.FC<Mod11CalculatorProps> = ({ delaySec = 0.2
             color: cad.textPrimary,
           }}
         >
-          <div style={{ ...tabularNums, fontSize: 48, fontWeight: fontWeight.heavy, letterSpacing: "0.03em" }}>
+          <div style={{ ...tabularNums, fontSize: 46, fontWeight: fontWeight.heavy, letterSpacing: "0.03em", lineHeight: 1.08 }}>
             2060182011<span style={{ color: semantic.allowed }}>1</span>
           </div>
-          <div>
+          <div style={{ fontSize: 16, color: cad.textSecondary, fontWeight: fontWeight.medium }}>
+            {SEED_RUC.razonSocial}
+          </div>
+          <div style={{ marginTop: 2 }}>
             <StatusBadge status="VALID" size="md" delaySec={0.5} />
           </div>
         </div>
@@ -268,8 +284,8 @@ export const Mod11Calculator: React.FC<Mod11CalculatorProps> = ({ delaySec = 0.2
             display: "flex",
             flexDirection: "column",
             justifyContent: "center",
-            gap: 16,
-            padding: "28px 32px",
+            gap: 14,
+            padding: "22px 30px",
             borderRadius: radius.lg,
             backgroundColor: cad.surface,
             border: `1.5px solid ${invalidReached ? semantic.denied : cad.border}`,
@@ -281,7 +297,7 @@ export const Mod11Calculator: React.FC<Mod11CalculatorProps> = ({ delaySec = 0.2
             scale: lerp(0.97, 1, invalidReached ? invalidReveal : 1),
           }}
         >
-          <div style={{ ...tabularNums, fontSize: 48, fontWeight: fontWeight.heavy, letterSpacing: "0.03em" }}>
+          <div style={{ ...tabularNums, fontSize: 46, fontWeight: fontWeight.heavy, letterSpacing: "0.03em", lineHeight: 1.08 }}>
             2060182011<span style={{ color: semantic.denied }}>2</span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 14 }}>

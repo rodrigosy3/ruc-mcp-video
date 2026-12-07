@@ -28,28 +28,33 @@ import {
   withAlpha,
 } from "../theme/tokens";
 
-// ── Bloque 5.1 (0.0 – 9.0 s): Corte Claro FORM 02 Minimalista ──────────────
+// ── Bloque 5.1 (0.0 – 9.0 s): Corte Claro FORM 02 (2x2 + comandos + cierre v1) ─
 const Form02LanguageAgnosticBlock: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const noteIn = springIn({ frame, fps, delaySec: 0.75, preset: "soft" });
+  const noteIn = springIn({ frame, fps, delaySec: 3.1, preset: "gentle" });
 
   return (
-    <FormCutLayout formLabel="FORM 02" title="Tu backend conserva su lenguaje">
-      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 26, height: "100%" }}>
+    <FormCutLayout
+      formLabel="FORM 02"
+      kicker="ESTÁNDAR ABIERTO · ADOPCIÓN AGNÓSTICA AL LENGUAJE"
+      title="Tu backend conserva su lenguaje"
+    >
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 18, height: "100%" }}>
         <div
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
             gridTemplateRows: "1fr 1fr",
-            gap: 20,
+            gap: 18,
             flex: 1,
             minHeight: 0,
           }}
         >
           {OFFICIAL_SDKS.map((sdk, idx) => {
-            const cardIn = springIn({ frame, fps, delaySec: 0.45 + idx * 0.16, preset: "gentle" });
+            const cardIn = springIn({ frame, fps, delaySec: 0.4 + idx * 0.16, preset: "gentle" });
             const isPrimary = sdk.highlighted;
+            const cmdPrefix = sdk.id === "java" ? "" : "$ ";
 
             return (
               <div
@@ -58,53 +63,140 @@ const Form02LanguageAgnosticBlock: React.FC = () => {
                   position: "relative",
                   display: "flex",
                   flexDirection: "column",
-                  justifyContent: "center",
-                  gap: 12,
-                  padding: "28px 34px",
-                  backgroundColor: isPrimary ? "#FFFFFF" : withAlpha(form.muted, 0.18),
+                  justifyContent: "space-between",
+                  gap: 10,
+                  padding: "22px 28px",
+                  backgroundColor: isPrimary ? withAlpha("#FFFFFF", 0.78) : withAlpha(form.background, 0.56),
                   border: `${isPrimary ? 2.5 : form.borderWidth}px solid ${isPrimary ? laser.main : form.border}`,
                   opacity: cardIn,
-                  translate: `0px ${lerp(18, 0, cardIn)}px`,
+                  translate: `0px ${lerp(16, 0, cardIn)}px`,
                   fontFamily: fonts.sans,
                 }}
               >
                 <div
                   style={{
-                    fontSize: 42,
-                    fontWeight: fontWeight.heavy,
-                    color: form.text,
-                    letterSpacing: letterSpacing.tight,
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: isPrimary ? 5 : 2.5,
+                    backgroundColor: isPrimary ? laser.main : form.border,
                   }}
-                >
-                  {sdk.label}
+                />
+
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+                  <div
+                    style={{
+                      fontSize: 38,
+                      fontWeight: fontWeight.heavy,
+                      color: form.text,
+                      letterSpacing: letterSpacing.tight,
+                      lineHeight: 1.05,
+                    }}
+                  >
+                    {sdk.label}
+                  </div>
+                  {isPrimary ? (
+                    <span
+                      style={{
+                        ...tabularNums,
+                        padding: "4px 11px",
+                        backgroundColor: laser.main,
+                        color: "#FFFFFF",
+                        fontSize: 13,
+                        fontWeight: fontWeight.bold,
+                        letterSpacing: letterSpacing.wide,
+                      }}
+                    >
+                      DESTACADO
+                    </span>
+                  ) : (
+                    <span
+                      style={{
+                        ...tabularNums,
+                        padding: "3px 9px",
+                        border: `1px solid ${withAlpha(form.border, 0.45)}`,
+                        color: withAlpha(form.text, 0.65),
+                        fontSize: 12,
+                        fontWeight: fontWeight.semibold,
+                      }}
+                    >
+                      SDK OFICIAL
+                    </span>
+                  )}
                 </div>
+
                 <div
                   style={{
                     ...tabularNums,
-                    fontSize: 20,
-                    color: isPrimary ? laser.main : withAlpha(form.text, 0.68),
-                    fontWeight: isPrimary ? fontWeight.semibold : fontWeight.regular,
+                    fontSize: 18,
+                    color: isPrimary ? laser.main : withAlpha(form.text, 0.72),
+                    fontWeight: fontWeight.semibold,
                   }}
                 >
                   {sdk.packageName}
                 </div>
-                {isPrimary ? (
-                  <div style={{ width: 72, height: 3, backgroundColor: laser.main, marginTop: 4 }} />
-                ) : null}
+
+                {/* Caja monoespaciada con el comando de instalación */}
+                <div
+                  style={{
+                    ...tabularNums,
+                    padding: "9px 14px",
+                    backgroundColor: isPrimary ? "#111418" : withAlpha(form.muted, 0.36),
+                    border: `1px solid ${form.border}`,
+                    color: isPrimary ? "#F4F3EE" : form.text,
+                    fontSize: 15,
+                    fontWeight: fontWeight.medium,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  <span style={{ color: isPrimary ? laser.main : withAlpha(form.text, 0.55), fontWeight: fontWeight.bold }}>
+                    {cmdPrefix}
+                  </span>
+                  {sdk.installCommand}
+                </div>
               </div>
             );
           })}
         </div>
 
+        {/* Franja inferior verde rescatada de v1 */}
         <div
           style={{
-            fontFamily: fonts.sans,
-            fontSize: 24,
-            color: withAlpha(form.text, 0.78),
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "13px 22px",
+            border: `1.5px solid ${form.border}`,
+            backgroundColor: withAlpha(semantic.allowed, 0.18),
             opacity: noteIn,
+            translate: `0px ${lerp(12, 0, noteIn)}px`,
+            fontFamily: fonts.sans,
           }}
         >
-          El SDK conecta las herramientas con los endpoints que ya usas.
+          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+            <span
+              style={{
+                ...tabularNums,
+                padding: "4px 10px",
+                backgroundColor: semantic.allowed,
+                border: `1.5px solid ${form.border}`,
+                color: form.text,
+                fontSize: 13,
+                fontWeight: fontWeight.heavy,
+              }}
+            >
+              ✓ SIN MIGRACIÓN
+            </span>
+            <span style={{ fontSize: 21, fontWeight: fontWeight.bold, color: form.text }}>
+              No necesitas migrar tu backend: MCP envuelve tus endpoints y servicios actuales.
+            </span>
+          </div>
+          <span style={{ ...tabularNums, fontSize: 14, color: withAlpha(form.text, 0.65) }}>
+            Streamable HTTP · JSON-RPC
+          </span>
         </div>
       </div>
     </FormCutLayout>

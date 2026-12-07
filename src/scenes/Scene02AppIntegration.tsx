@@ -4,8 +4,6 @@ import { ToolCatalogGrid } from "../components/domain/ToolCatalogGrid";
 import {
   CadGridBackground,
   CodeBlock,
-  DataPacket,
-  LaserPath,
   PanelCard,
   SafeArea,
   StatusBadge,
@@ -468,46 +466,34 @@ const BaseAppAlreadyRunningBlock: React.FC = () => {
   );
 };
 
-// ── Bloque 2.2 (9.0 – 19.0 s): Montaje de la Capa /mcp ─────────────────────
+// ── Bloque 2.2 (9.0 – 19.0 s): Montaje de la Capa /mcp (T-06) ───────────────
 const MountMcpLayerBlock: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const headIn = springIn({ frame, fps, delaySec: 0.2, preset: "soft" });
+  const mcpFocus = springIn({ frame, fps, delaySec: 3.3, preset: "gentle" });
+  const reuseFocus = springIn({ frame, fps, delaySec: 4.6, preset: "gentle" });
+
+  // Pulso viajero determinístico desde POST /mcp -> RucService -> PostgreSQL
+  const orbTopP = ((Math.max(0, frame / fps - 3.6) % 2.2) / 2.2);
+  const orbBotP = ((Math.max(0, frame / fps - 4.9) % 2.2) / 2.2);
+  const showTopOrb = frame >= sec(3.6, fps);
+  const showBotOrb = frame >= sec(4.9, fps);
 
   return (
     <CadGridBackground focal={{ x: 70, y: 52 }} haloIntensity={0.55}>
-      <LaserPath
-        points={[
-          { x: 1475, y: 465 },
-          { x: 1475, y: 555 },
-        ]}
-        startSec={4.5}
-        drawSec={0.55}
-        color={semantic.allowed}
-        arrow
-      />
-      <DataPacket
-        from={{ x: 1475, y: 465 }}
-        to={{ x: 1475, y: 555 }}
-        startSec={5.1}
-        durationSec={1.6}
-        label="reutiliza"
-        color={semantic.allowed}
-        style={{ zIndex: 10 }}
-      />
-
-      <SafeArea style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <SafeArea style={{ display: "flex", flexDirection: "column", gap: 22 }}>
         <div style={{ fontFamily: fonts.sans, opacity: headIn, translate: `0px ${lerp(12, 0, headIn)}px` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ width: 3, height: 18, backgroundColor: laser.main }} />
             <span style={{ ...tabularNums, fontSize: 18, color: cad.textSecondary }}>FastAPI / Integración ASGI</span>
           </div>
-          <div style={{ fontSize: 52, fontWeight: fontWeight.heavy, color: cad.textPrimary, marginTop: 6 }}>
+          <div style={{ fontSize: 50, fontWeight: fontWeight.heavy, color: cad.textPrimary, marginTop: 6 }}>
             Una ruta más en tu aplicación
           </div>
         </div>
 
-        <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "1.15fr 0.85fr", gap: 32 }}>
+        <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "1.14fr 0.86fr", gap: 30 }}>
           <CodeBlock
             path={MAIN_PY_SNIPPET.path}
             language="python"
@@ -515,48 +501,147 @@ const MountMcpLayerBlock: React.FC = () => {
             activeLines={[0, 4]}
             highlightSchedule={[
               { atSec: 0.2, lines: [0, 4] },
-              { atSec: 1.8, lines: [5, 6] },
-              { atSec: 3.4, lines: [2, 7] },
+              { atSec: 1.7, lines: [1, 5, 6, 7] },
+              { atSec: 3.3, lines: [2, 8] },
             ]}
-            fontSize={21}
+            headerRight={<StatusBadge status="MCP" label="stateless_http=True" size="sm" delaySec={3.3} pulse />}
+            fontSize={20}
           />
 
-          <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 28 }}>
-            <PanelCard
-              eyebrow="app/mcp/server.py"
-              accentColor={laser.main}
-              delaySec={1.2}
-              padding={28}
-              style={{ flex: 1 }}
-              bodyStyle={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 10 }}
-            >
-              <div style={{ ...tabularNums, fontSize: 38, fontWeight: fontWeight.heavy }}>/mcp</div>
-              <div style={{ ...tabularNums, fontSize: 20, color: semantic.mcp }}>stateless_http=True</div>
-            </PanelCard>
-
-            <PanelCard
-              eyebrow="app/services/ruc_service.py"
-              accentColor={semantic.allowed}
-              delaySec={4.4}
-              padding={28}
-              style={{ flex: 1 }}
-              bodyStyle={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 10 }}
-            >
-              <div style={{ ...tabularNums, fontSize: 38, fontWeight: fontWeight.heavy }}>RucService</div>
+          {/* Diagrama derecho: ambas puertas convergen en RucService + AuditService -> PostgreSQL */}
+          <PanelCard
+            eyebrow="MISMO PROCESO · CERO DUPLICACIÓN"
+            title="Dos canales sobre los mismos servicios"
+            accentColor={laser.main}
+            delaySec={0.35}
+            padding={22}
+            bodyStyle={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 0 }}
+          >
+            {/* Nivel 1: Dos puertas de entrada */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <div
                 style={{
-                  fontSize: 22,
-                  color: cad.textSecondary,
-                  padding: "6px 12px",
-                  borderRadius: radius.sm,
-                  backgroundColor: withAlpha(semantic.allowed, 0.08),
-                  alignSelf: "flex-start",
+                  padding: "14px 16px",
+                  borderRadius: radius.md,
+                  backgroundColor: withAlpha(semantic.mcp, 0.09),
+                  border: `1.5px solid ${withAlpha(semantic.mcp, 0.65)}`,
                 }}
               >
-                Lógica de negocio y PostgreSQL
+                <div style={{ ...tabularNums, fontSize: 12, color: semantic.mcp, fontWeight: fontWeight.bold }}>
+                  CANAL WEB / REST
+                </div>
+                <div style={{ ...tabularNums, fontSize: 20, fontWeight: fontWeight.bold, marginTop: 5 }}>
+                  GET / · /api/v1/*
+                </div>
+                <div style={{ fontSize: 15, color: cad.textSecondary, marginTop: 3 }}>Dashboard + API actual</div>
               </div>
-            </PanelCard>
-          </div>
+
+              <div
+                style={{
+                  padding: "14px 16px",
+                  borderRadius: radius.md,
+                  backgroundColor: withAlpha(laser.main, lerp(0.06, 0.16, mcpFocus)),
+                  border: `1.5px solid ${mcpFocus > 0.2 ? laser.main : cad.border}`,
+                  scale: lerp(0.97, 1.01, mcpFocus),
+                }}
+              >
+                <div style={{ ...tabularNums, fontSize: 12, color: laser.main, fontWeight: fontWeight.bold }}>
+                  NUEVA RUTA MCP
+                </div>
+                <div style={{ ...tabularNums, fontSize: 20, fontWeight: fontWeight.bold, marginTop: 5 }}>
+                  POST /mcp
+                </div>
+                <div style={{ ...tabularNums, fontSize: 14, color: cad.textSecondary, marginTop: 3 }}>
+                  app/mcp/ · stateless_http=True
+                </div>
+              </div>
+            </div>
+
+            {/* Rieles convergentes calibrados (25% y 75% -> 50%) */}
+            <svg viewBox="0 0 700 68" style={{ width: "100%", height: 64, overflow: "visible" }}>
+              <line x1={170} y1={4} x2={326} y2={60} stroke={semantic.mcp} strokeWidth={2.2} opacity={0.8} />
+              <polygon points="332,62 319,63 324,52" fill={semantic.mcp} opacity={0.85} />
+
+              <line
+                x1={530}
+                y1={4}
+                x2={lerp(530, 374, mcpFocus)}
+                y2={lerp(4, 60, mcpFocus)}
+                stroke={laser.main}
+                strokeWidth={2.6}
+              />
+              {mcpFocus > 0.8 ? <polygon points="368,62 376,52 381,63" fill={laser.main} /> : null}
+
+              {showTopOrb ? (
+                <g>
+                  <circle cx={lerp(530, 374, orbTopP)} cy={lerp(4, 60, orbTopP)} r={11} fill={withAlpha(laser.main, 0.25)} />
+                  <circle cx={lerp(530, 374, orbTopP)} cy={lerp(4, 60, orbTopP)} r={5} fill={laser.main} />
+                </g>
+              ) : null}
+            </svg>
+
+            {/* Nivel 2: Núcleo compartido */}
+            <div
+              style={{
+                padding: "18px 20px",
+                borderRadius: radius.md,
+                backgroundColor: withAlpha(cad.background, 0.88),
+                border: `1.5px solid ${reuseFocus > 0.2 ? semantic.allowed : withAlpha(semantic.allowed, 0.55)}`,
+                textAlign: "center",
+                scale: lerp(0.985, 1, reuseFocus),
+              }}
+            >
+              <div style={{ ...tabularNums, fontSize: 13, color: semantic.allowed, fontWeight: fontWeight.bold }}>
+                NÚCLEO COMPARTIDO · app/services/
+              </div>
+              <div style={{ ...tabularNums, fontSize: 27, fontWeight: fontWeight.heavy, marginTop: 5 }}>
+                RucService + AuditService
+              </div>
+              <div style={{ fontSize: 16, color: cad.textSecondary, marginTop: 4 }}>
+                Mismas reglas, permisos y validaciones
+              </div>
+            </div>
+
+            {/* Riel vertical hacia PostgreSQL */}
+            <svg viewBox="0 0 700 46" style={{ width: "100%", height: 44, overflow: "visible" }}>
+              <line
+                x1={350}
+                y1={2}
+                x2={350}
+                y2={lerp(2, 38, reuseFocus)}
+                stroke={semantic.allowed}
+                strokeWidth={2.5}
+              />
+              {reuseFocus > 0.8 ? <polygon points="350,43 343,32 357,32" fill={semantic.allowed} /> : null}
+              {showBotOrb ? (
+                <g>
+                  <circle cx={350} cy={lerp(4, 38, orbBotP)} r={10} fill={withAlpha(semantic.allowed, 0.24)} />
+                  <circle cx={350} cy={lerp(4, 38, orbBotP)} r={4.5} fill={semantic.allowed} />
+                </g>
+              ) : null}
+            </svg>
+
+            {/* Nivel 3: Persistencia PostgreSQL */}
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                padding: "14px 18px",
+                borderRadius: radius.md,
+                backgroundColor: withAlpha(cad.background, 0.76),
+                border: `1px solid ${cad.border}`,
+              }}
+            >
+              <div>
+                <div style={{ ...tabularNums, fontSize: 12, color: cad.textSecondary }}>PERSISTENCIA TRANSACCIONAL</div>
+                <div style={{ ...tabularNums, fontSize: 19, fontWeight: fontWeight.bold, marginTop: 2 }}>
+                  PostgreSQL · rucs (JSONB) + audit_logs
+                </div>
+              </div>
+              <StatusBadge status="ALLOWED" label="0 código duplicado" size="sm" delaySec={5.0} />
+            </div>
+          </PanelCard>
         </div>
       </SafeArea>
     </CadGridBackground>
