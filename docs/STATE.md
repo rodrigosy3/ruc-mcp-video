@@ -165,7 +165,8 @@
 
 ### Bloques Aprobados y Congelados (PROHIBIDO alterar salvo instrucción nueva)
 - **Bloque `2.3` (`00:50.5 – 01:05.0` · `ToolCatalogGrid.tsx` en `432121d`):** Aprobado al 100 % (corrige el foco en 3 tiempos separando lectura, escritura `create/update` y `delete_ruc` en rojo).
-- **Escena `04` completa (`01:45.0 – 02:28.0` · `Scene04RbacAuditDemo.tsx`, `AuditLogTable.tsx`, `RucTableMock.tsx` en `432121d`):** Aprobada al 100 % en diseño, densidad de información y sincronía.
+- **Escena `04` (`01:45.0 – 02:28.0`):** Aprobada tras corrección puntual de orden narrativo (`AUDIT_LOG_EVENTS` arranca en `0` sin fila semilla prematura de `admin`, mostrando `tools/list` de `viewer` en `01:52` y registrando a `viewer` como primera fila en `01:54.1`).
+- **Audio (`AudioTrack.tsx` + `subtitles.ts`):** Activado `preservePitch` (`default: false` en `@remotion/media`) y recortados silencios muertos internos para eliminar cualquier elevación de tono (*chipmunk*) manteniendo intacto `public/audio/locucion.mp3`.
 
 ### Lote 3 definido (`02:37 – 03:00` · Bloques `5.2` a `5.5`)
 

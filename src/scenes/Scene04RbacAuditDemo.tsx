@@ -17,6 +17,7 @@ import {
   SEED_RUC,
   buildForbiddenResult,
   buildToolCallRequest,
+  buildToolsListResponse,
   getAuditKpisAt,
 } from "../data/fixtures";
 import { semantic } from "../theme/tokens";
@@ -55,10 +56,30 @@ const CHAT_MESSAGES: readonly ChatMessageItem[] = [
 
   // 4.2 Rol viewer (4.9 – 16.45 s)
   {
+    id: "v-tools-list",
+    sender: "assistant",
+    text: "Catálogo filtrado por rol: solo 2 herramientas de lectura.",
+    appearAtSec: 5.1,
+    hideAtSec: 11.15,
+    status: "MCP",
+    jsonRpc: {
+      summary: "tools/list · rol viewer (2/5)",
+      payload: buildToolsListResponse(2, "viewer"),
+      collapseAtSec: 8.6,
+    },
+  },
+  {
+    id: "v-user-get",
+    sender: "user",
+    text: `Consulta el RUC ${SEED_RUC.ruc}.`,
+    appearAtSec: 8.85,
+    hideAtSec: 12.5,
+  },
+  {
     id: "v-ast-get",
     sender: "assistant",
     text: `${SEED_RUC.razonSocial} · ACTIVO`,
-    appearAtSec: 9.4,
+    appearAtSec: 9.45,
     hideAtSec: 16.45,
     status: "ALLOWED",
     jsonRpc: {

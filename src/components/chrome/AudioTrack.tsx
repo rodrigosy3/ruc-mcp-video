@@ -54,6 +54,8 @@ const SyncedAudioSegment: React.FC<{
       trimBefore={trimBeforeFrame}
       durationInFrames={sourceDurationFrames}
       playbackRate={seg.playbackRate}
+      preservePitch
+      fallbackHtml5AudioProps={{ preservePitch: true }}
       volume={segVolume}
     />
   );

@@ -449,22 +449,10 @@ export interface AuditLogEventFixture {
 export const DELETE_REASON = "Registro duplicado de prueba";
 export const DELETE_REASON_MIN_LENGTH = 5;
 
-/** Eventos cronológicos. KPIs iniciales: ALLOWED 1 · DENIED 0 · ERROR 0. */
+/** Eventos cronológicos reales en vivo durante la Escena 4 (sin filas prematuras antes de actuar). */
 export const AUDIT_LOG_EVENTS: readonly AuditLogEventFixture[] = [
   {
     id: 1,
-    time: "10:58:12",
-    username: "admin.demo",
-    role: "admin",
-    tool: "search_rucs",
-    ruc: SEED_RUC.ruc,
-    decision: "ALLOWED",
-    detail: "Lectura inicial",
-    sceneBlock: "4.1",
-    appearAtLocalSec: 0,
-  },
-  {
-    id: 2,
     time: "11:02:04",
     username: "viewer.demo",
     role: "viewer",
@@ -473,10 +461,10 @@ export const AUDIT_LOG_EVENTS: readonly AuditLogEventFixture[] = [
     decision: "ALLOWED",
     detail: "Consulta autorizada",
     sceneBlock: "4.2",
-    appearAtLocalSec: 9.7,
+    appearAtLocalSec: 9.6,
   },
   {
-    id: 3,
+    id: 2,
     time: "11:02:31",
     username: "viewer.demo",
     role: "viewer",
@@ -489,7 +477,7 @@ export const AUDIT_LOG_EVENTS: readonly AuditLogEventFixture[] = [
     appearAtLocalSec: 13.4,
   },
   {
-    id: 4,
+    id: 3,
     time: "11:04:10",
     username: "operator.demo",
     role: "operator",
@@ -501,7 +489,7 @@ export const AUDIT_LOG_EVENTS: readonly AuditLogEventFixture[] = [
     appearAtLocalSec: 20.8,
   },
   {
-    id: 5,
+    id: 4,
     time: "11:04:42",
     username: "operator.demo",
     role: "operator",
@@ -514,7 +502,7 @@ export const AUDIT_LOG_EVENTS: readonly AuditLogEventFixture[] = [
     appearAtLocalSec: 26.2,
   },
   {
-    id: 6,
+    id: 5,
     time: "11:06:15",
     username: "admin.demo",
     role: "admin",

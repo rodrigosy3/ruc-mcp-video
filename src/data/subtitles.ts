@@ -27,32 +27,35 @@ export interface VoiceoverSegment {
  */
 export const VOICEOVER_SEGMENTS: readonly VoiceoverSegment[] = [
   // Escena 01 (global 0.0 – 31.5 s)
-  { blockId: "1.1", sceneKey: "scene01", sourceStartSec: 0.0, sourceEndSec: 4.65, videoStartSec: 0.15, videoMaxEndSec: 4.85 },
-  { blockId: "1.2", sceneKey: "scene01", sourceStartSec: 4.98, sourceEndSec: 16.35, videoStartSec: 5.08, videoMaxEndSec: 15.88 },
-  { blockId: "1.3", sceneKey: "scene01", sourceStartSec: 16.68, sourceEndSec: 25.96, videoStartSec: 16.08, videoMaxEndSec: 24.38 },
-  { blockId: "1.4", sceneKey: "scene01", sourceStartSec: 26.28, sourceEndSec: 34.23, videoStartSec: 24.55, videoMaxEndSec: 31.45 },
+  { blockId: "1.1", sceneKey: "scene01", sourceStartSec: 0.0, sourceEndSec: 4.63, videoStartSec: 0.12, videoMaxEndSec: 4.88 },
+  { blockId: "1.2", sceneKey: "scene01", sourceStartSec: 5.0, sourceEndSec: 16.33, videoStartSec: 5.05, videoMaxEndSec: 15.95 },
+  { blockId: "1.3", sceneKey: "scene01", sourceStartSec: 16.7, sourceEndSec: 25.94, videoStartSec: 16.04, videoMaxEndSec: 24.48 },
+  { blockId: "1.4", sceneKey: "scene01", sourceStartSec: 26.3, sourceEndSec: 34.21, videoStartSec: 24.54, videoMaxEndSec: 31.82 },
 
-  // Escena 02 (global 31.5 – 65.0 s; local 0 = 31.5 s)
-  { blockId: "2.1", sceneKey: "scene02", sourceStartSec: 34.58, sourceEndSec: 42.22, videoStartSec: 32.05, videoMaxEndSec: 40.35 },
-  { blockId: "2.2", sceneKey: "scene02", sourceStartSec: 42.54, sourceEndSec: 51.92, videoStartSec: 40.65, videoMaxEndSec: 50.35 },
-  { blockId: "2.3", sceneKey: "scene02", sourceStartSec: 52.25, sourceEndSec: 64.72, videoStartSec: 50.65, videoMaxEndSec: 64.55 },
+  // Escena 02 (global 31.5 – 65.0 s; local 0 = 31.5 s) — todos a 1.00x
+  { blockId: "2.1", sceneKey: "scene02", sourceStartSec: 34.59, sourceEndSec: 42.2, videoStartSec: 32.05, videoMaxEndSec: 40.35 },
+  { blockId: "2.2", sceneKey: "scene02", sourceStartSec: 42.56, sourceEndSec: 51.9, videoStartSec: 40.65, videoMaxEndSec: 50.35 },
+  { blockId: "2.3", sceneKey: "scene02", sourceStartSec: 52.26, sourceEndSec: 64.7, videoStartSec: 50.65, videoMaxEndSec: 64.55 },
 
-  // Escena 03 (global 65.0 – 104.5 s; local 0 = 65.0 s)
-  { blockId: "3.1", sceneKey: "scene03", sourceStartSec: 65.18, sourceEndSec: 80.52, videoStartSec: 65.45, videoMaxEndSec: 78.88 },
-  { blockId: "3.2", sceneKey: "scene03", sourceStartSec: 80.82, sourceEndSec: 94.56, videoStartSec: 79.12, videoMaxEndSec: 91.88 },
-  { blockId: "3.3", sceneKey: "scene03", sourceStartSec: 94.88, sourceEndSec: 106.25, videoStartSec: 92.12, videoMaxEndSec: 104.25 },
+  // Escena 03 (global 65.0 – 104.5 s; local 0 = 65.0 s) — 3.1 dividido en pausa natural 70.32–70.70 s
+  { blockId: "3.1a", sceneKey: "scene03", sourceStartSec: 65.19, sourceEndSec: 70.32, videoStartSec: 65.15, videoMaxEndSec: 70.05 },
+  { blockId: "3.1b", sceneKey: "scene03", sourceStartSec: 70.7, sourceEndSec: 80.5, videoStartSec: 70.12, videoMaxEndSec: 78.96 },
+  { blockId: "3.2", sceneKey: "scene03", sourceStartSec: 80.84, sourceEndSec: 94.55, videoStartSec: 79.08, videoMaxEndSec: 91.96 },
+  { blockId: "3.3", sceneKey: "scene03", sourceStartSec: 94.88, sourceEndSec: 106.25, videoStartSec: 92.1, videoMaxEndSec: 104.25 },
 
-  // Escena 04 (global 104.5 – 148.0 s; local 0 = 104.5 s)
-  { blockId: "4.1", sceneKey: "scene04", sourceStartSec: 106.56, sourceEndSec: 111.39, videoStartSec: 104.95, videoMaxEndSec: 109.18 },
-  { blockId: "4.2", sceneKey: "scene04", sourceStartSec: 111.73, sourceEndSec: 123.26, videoStartSec: 109.40, videoMaxEndSec: 120.75 },
-  { blockId: "4.3", sceneKey: "scene04", sourceStartSec: 123.59, sourceEndSec: 135.43, videoStartSec: 121.05, videoMaxEndSec: 134.35 },
-  { blockId: "4.4", sceneKey: "scene04", sourceStartSec: 135.72, sourceEndSec: 145.33, videoStartSec: 134.90, videoMaxEndSec: 147.20 },
+  // Escena 04 (global 104.5 – 148.0 s; local 0 = 104.5 s) — todos a 1.00x
+  { blockId: "4.1", sceneKey: "scene04", sourceStartSec: 106.56, sourceEndSec: 111.37, videoStartSec: 104.58, videoMaxEndSec: 109.4 },
+  { blockId: "4.2", sceneKey: "scene04", sourceStartSec: 111.75, sourceEndSec: 123.25, videoStartSec: 109.46, videoMaxEndSec: 120.96 },
+  { blockId: "4.3", sceneKey: "scene04", sourceStartSec: 123.6, sourceEndSec: 135.41, videoStartSec: 121.05, videoMaxEndSec: 134.35 },
+  { blockId: "4.4", sceneKey: "scene04", sourceStartSec: 135.74, sourceEndSec: 145.32, videoStartSec: 134.9, videoMaxEndSec: 147.2 },
 
-  // Escena 05 (global 148.0 – 180.0 s; local 0 = 148.0 s)
-  { blockId: "5.1", sceneKey: "scene05", sourceStartSec: 145.65, sourceEndSec: 155.08, videoStartSec: 148.42, videoMaxEndSec: 156.86 },
-  { blockId: "5.2", sceneKey: "scene05", sourceStartSec: 155.40, sourceEndSec: 165.70, videoStartSec: 157.12, videoMaxEndSec: 166.92 },
-  { blockId: "5.3", sceneKey: "scene05", sourceStartSec: 165.97, sourceEndSec: 174.82, videoStartSec: 167.15, videoMaxEndSec: 174.72 },
-  { blockId: "5.4", sceneKey: "scene05", sourceStartSec: 175.21, sourceEndSec: 180.96, videoStartSec: 174.88, videoMaxEndSec: 179.82 },
+  // Escena 05 (global 148.0 – 180.0 s; local 0 = 148.0 s) — 5.3 y 5.4 divididos en pausas naturales
+  { blockId: "5.1", sceneKey: "scene05", sourceStartSec: 145.67, sourceEndSec: 155.06, videoStartSec: 148.12, videoMaxEndSec: 156.96 },
+  { blockId: "5.2", sceneKey: "scene05", sourceStartSec: 155.42, sourceEndSec: 165.69, videoStartSec: 157.06, videoMaxEndSec: 166.98 },
+  { blockId: "5.3a", sceneKey: "scene05", sourceStartSec: 165.98, sourceEndSec: 171.25, videoStartSec: 167.06, videoMaxEndSec: 171.76 },
+  { blockId: "5.3b", sceneKey: "scene05", sourceStartSec: 171.45, sourceEndSec: 174.8, videoStartSec: 171.82, videoMaxEndSec: 174.8 },
+  { blockId: "5.4a", sceneKey: "scene05", sourceStartSec: 175.23, sourceEndSec: 177.58, videoStartSec: 174.86, videoMaxEndSec: 177.02 },
+  { blockId: "5.4b", sceneKey: "scene05", sourceStartSec: 177.89, sourceEndSec: 180.96, videoStartSec: 177.1, videoMaxEndSec: 179.92 },
 ];
 
 export interface ResolvedVoiceoverSegment extends VoiceoverSegment {

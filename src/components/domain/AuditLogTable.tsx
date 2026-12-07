@@ -103,6 +103,31 @@ export const AuditLogTable: React.FC<AuditLogTableProps> = ({
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
+          {visibleEvents.length === 0 ? (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                padding: "18px 20px",
+                borderBottom: `1px solid ${withAlpha(cad.border, 0.6)}`,
+                ...tabularNums,
+                fontSize: 15,
+                color: cad.textSecondary,
+              }}
+            >
+              <span
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 999,
+                  backgroundColor: semantic.mcp,
+                  flexShrink: 0,
+                }}
+              />
+              <span>Escuchando /mcp en vivo · sin llamadas tools/call registradas aún</span>
+            </div>
+          ) : null}
           {visibleEvents.map((ev) => {
             const appearFrame = sec(ev.appearAtLocalSec - timeOffsetSec, fps);
             const rowIn =
